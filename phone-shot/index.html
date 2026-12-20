@@ -129,6 +129,10 @@ body.shake #game{animation:shakeUI .16s}
 @keyframes conf{to{transform:translateY(110vh) rotate(720deg)}}
 #snd{position:fixed;z-index:20;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));width:46px;height:46px;padding:0;border-radius:50%;font-size:22px;line-height:1;background:#0b1220b3;border:1px solid #fff3;box-shadow:none}
 body.ingame #snd{top:auto;right:auto;left:max(16px,env(safe-area-inset-left));bottom:calc(max(34px,env(safe-area-inset-bottom)) + 104px)}
+#reloadMsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+#reloadMsg span{display:block;text-align:center;font-size:38px;font-weight:900;color:#fff;background:#000c;border:3px solid #ff7a1a;border-radius:20px;padding:14px 26px;box-shadow:0 0 30px #ff7a1a88;text-shadow:0 2px 6px #000;animation:pulse .45s infinite alternate}
+#reloadMsg small{display:block;font-size:15px;font-weight:700;opacity:.85;margin-top:4px}
+#reloadMsg.nudge span{animation:shakeUI .2s,pulse .45s .2s infinite alternate}
 @media (prefers-reduced-motion:reduce){body.shake #cam,body.shake #game{animation:none}}
 </style>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -196,6 +200,7 @@ body.ingame #snd{top:auto;right:auto;left:max(16px,env(safe-area-inset-left));bo
   <div id="combo"></div>
   <div id="banner"></div>
   <div id="msg"></div>
+  <div id="reloadMsg" class="hide"><span>🔄 장전하세요!<small>장전 버튼을 누르세요 (키보드 R)</small></span></div>
   <div id="gunWrap">
     <div id="muzzle"></div>
     <img id="gun" src="gun.webp" alt="">
@@ -392,7 +397,7 @@ function fire() {
   if (S?.phase !== 'play' || reloading) return;
   const now = performance.now();
   if (now - lastShot < 220) return;
-  if (ammo <= 0) { sfx.empty(); flashMsg('장전하세요!'); return; }
+  if (ammo <= 0) { sfx.empty(); retrig($('#reloadMsg'), 'nudge'); navigator.vibrate?.(30); return; }
   lastShot = now; ammo--; sfx.shot(); paintAmmo();
   retrig(document.body, 'shake'); retrig($('#gun'), 'kick'); retrig($('#muzzle'), 'on'); retrig($('#beam'), 'on');
   const part = aimPart; // ponytail: 최근 판정(66ms 이내)을 쓴다 — 더 정확해야 하면 발사 순간 다시 검사
@@ -419,6 +424,7 @@ function paintAmmo() {
   $('#ammo').classList.toggle('low', !reloading && ammo <= 2);
   $('#pips').innerHTML = Array.from({ length: MAG }, (_, i) => `<i class="${i < ammo && !reloading ? 'on' : ''}"></i>`).join('');
   $('#btnReload').classList.toggle('need', !reloading && ammo === 0);
+  $('#reloadMsg').classList.toggle('hide', reloading || ammo > 0 || S?.phase !== 'play');
   $('#btnReload').classList.toggle('ing', reloading);
 }
 $('#btnFire').addEventListener('pointerdown', e => { e.preventDefault(); fire(); });
