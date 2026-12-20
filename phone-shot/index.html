@@ -127,6 +127,8 @@ body.shake #game{animation:shakeUI .16s}
 .tag{display:inline-block;font-size:12px;font-weight:800;background:#ffd23f22;color:#ffd23f;border-radius:8px;padding:2px 6px;margin-left:4px}
 .conf{position:fixed;top:-12px;width:10px;height:14px;border-radius:2px;pointer-events:none;z-index:9;animation:conf linear forwards}
 @keyframes conf{to{transform:translateY(110vh) rotate(720deg)}}
+#snd{position:fixed;z-index:20;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));width:46px;height:46px;padding:0;border-radius:50%;font-size:22px;line-height:1;background:#0b1220b3;border:1px solid #fff3;box-shadow:none}
+body.ingame #snd{top:auto;right:auto;left:max(16px,env(safe-area-inset-left));bottom:calc(max(34px,env(safe-area-inset-bottom)) + 104px)}
 @media (prefers-reduced-motion:reduce){body.shake #cam,body.shake #game{animation:none}}
 </style>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -134,6 +136,7 @@ body.shake #game{animation:shakeUI .16s}
 </head>
 <body>
 <video id="cam" playsinline muted autoplay></video>
+<button id="snd" aria-label="소리 켜고 끄기 (키보드 M)">🔊</button>
 
 <section id="home" class="screen">
   <div class="logo">
@@ -222,7 +225,7 @@ const COLORS = ['#ff7a1a', '#22d3ee', '#a3e635', '#f472b6', '#facc15', '#a78bfa'
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const show = id => document.querySelectorAll('.screen').forEach(s => s.classList.toggle('hide', s.id !== id));
+const show = id => { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('hide', s.id !== id)); document.body.classList.toggle('ingame', id === 'game'); };
 const retrig = (el, cls) => { el.classList.remove(...cls.split(' ')); void el.offsetWidth; el.classList.add(...cls.split(' ')); };
 const cam = $('#cam');
 
@@ -233,23 +236,77 @@ let ammo = MAG, reloading = false, lastShot = 0, combo = 0;
 let lastEv = null, prevPhase = null, prevCount = null, prevLeft = null, prevLeader = null, prevScore = 0, prevMyHP = TEAM_HP;
 
 /* ---------- 소리 (WebAudio 합성) ---------- */
-let ac = null;
-const audio = () => { ac ||= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; };
-function tone(f, d, type = 'square', v = 0.15, f2 = f, delay = 0) {
+let ac = null, master = null, noiseBuf = null, soundOn = localStorage.getItem('phoneshot-sound') !== 'off';
+const audio = () => {
+  if (!ac) {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    const comp = ac.createDynamicsCompressor(); comp.connect(ac.destination); // 소리가 겹쳐도 찢어지지 않게
+    master = ac.createGain(); master.gain.value = soundOn ? 1 : 0; master.connect(comp);
+    noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+    const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  if (ac.state === 'suspended') ac.resume();
+  return ac;
+};
+function tone(f, d, type = 'square', v = 0.15, f2 = f, delay = 0, out = master) {
   const a = audio(), t = a.currentTime + delay, o = a.createOscillator(), g = a.createGain();
   o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f2, t + d);
   g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
-  o.connect(g).connect(a.destination); o.start(t); o.stop(t + d);
+  o.connect(g).connect(out); o.start(t); o.stop(t + d);
+}
+function noise(d, v, type = 'lowpass', f = 1000, f2 = f, delay = 0, out = master) {
+  const a = audio(), t = a.currentTime + delay, src = a.createBufferSource(), fl = a.createBiquadFilter(), g = a.createGain();
+  src.buffer = noiseBuf; fl.type = type; fl.frequency.setValueAtTime(f, t); fl.frequency.exponentialRampToValueAtTime(f2, t + d);
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+  src.connect(fl).connect(g).connect(out); src.start(t, Math.random() * 0.5); src.stop(t + d);
+}
+// 배경음악: 138BPM 액션 비트 (Em-C-D-B 4마디 반복), 게임 중에만
+const bgm = (() => {
+  const SIX = 60 / 138 / 4, hz = m => 440 * 2 ** ((m - 69) / 12);
+  const SHIFT = [0, -4, -2, -5], BASS = [0, null, 0, 12, 0, null, 7, 0, 0, null, 0, 12, 10, null, 7, null];
+  let timer = null, step = 0, next = 0, out = null;
+  function sched() {
+    const a = audio();
+    while (next < a.currentTime + 0.5) { // 0.5초 앞까지 미리 예약: 조준 AI가 바빠도 박자가 안 밀리게
+      const s = step % 16, bar = (step >> 4) % 4, dl = Math.max(0, next - a.currentTime), root = 40 + SHIFT[bar];
+      if (s % 4 === 0 || s === 10) tone(130, 0.22, 'sine', 0.9, 40, dl, out);
+      if (s === 4 || s === 12) { noise(0.16, 0.45, 'highpass', 1800, 1800, dl, out); tone(190, 0.09, 'triangle', 0.3, 110, dl, out); }
+      if (s % 2 === 0) noise(0.03, s % 4 === 2 ? 0.16 : 0.08, 'highpass', 8000, 8000, dl, out);
+      if (BASS[s] !== null) tone(hz(root + BASS[s]), SIX * 0.9, 'sawtooth', 0.16, hz(root + BASS[s]), dl, out);
+      if (s === 0 || s === 6) for (const iv of bar === 0 ? [0, 3, 7] : [0, 4, 7]) tone(hz(root + 24 + iv), SIX * 1.6, 'square', 0.035, hz(root + 24 + iv), dl, out);
+      step++; next += SIX;
+    }
+  }
+  return {
+    start() {
+      if (timer) return;
+      const a = audio(); out = a.createGain(); out.gain.value = 0.3; out.connect(master);
+      step = 0; next = a.currentTime + 0.05; sched(); timer = setInterval(sched, 100);
+    },
+    stop() {
+      if (!timer) return;
+      clearInterval(timer); timer = null;
+      const o = out; o.gain.setTargetAtTime(0, ac.currentTime, 0.15); setTimeout(() => o.disconnect(), 1500);
+    },
+  };
+})();
+function paintSnd() { $('#snd').textContent = soundOn ? '🔊' : '🔇'; }
+function toggleSound() {
+  soundOn = !soundOn; localStorage.setItem('phoneshot-sound', soundOn ? 'on' : 'off');
+  audio(); master.gain.setTargetAtTime(soundOn ? 1 : 0, ac.currentTime, 0.02); paintSnd();
 }
 const pitch = c => 1 + Math.min(c, 8) * 0.07; // 연속 명중일수록 높은 소리
 const sfx = {
-  shot: () => { tone(1400, 0.12, 'sawtooth', 0.12, 200); tone(300, 0.08, 'square', 0.08, 80); },
+  // 리볼버 총성: 날카로운 폭발음 + 묵직한 저음 + 실내 울림
+  shot: () => { noise(0.3, 1, 'lowpass', 7000, 250); noise(0.05, 0.7, 'highpass', 2500); tone(160, 0.2, 'sine', 0.9, 38); noise(0.8, 0.14, 'bandpass', 1000, 180, 0.04); },
   hit: c => tone(900 * pitch(c), 0.1, 'sine', 0.25, 1300 * pitch(c), 0.05),
   head: c => { tone(1200 * pitch(c), 0.09, 'sine', 0.25, 1500 * pitch(c), 0.05); tone(1800 * pitch(c), 0.18, 'sine', 0.25, 2400 * pitch(c), 0.14); },
   lock: () => tone(2200, 0.03, 'sine', 0.05),
   empty: () => tone(200, 0.04, 'square', 0.1),
   reload: () => { tone(500, 0.05, 'square', 0.1); tone(700, 0.05, 'square', 0.1, 700, 0.7); tone(1000, 0.08, 'square', 0.12, 1000, 1.45); },
   beep: (f = 660) => tone(f, 0.15, 'sine', 0.2),
+  count: n => { tone(120, 0.3, 'sine', 0.9, 40); noise(0.06, 0.3, 'highpass', 2500); tone({ 3: 523, 2: 659, 1: 880 }[n] || 523, 0.25, 'square', 0.12); },
+  go: () => { tone(90, 0.5, 'sine', 1, 30); noise(0.5, 0.4, 'bandpass', 300, 5000); [523, 659, 784, 1047].forEach(f => tone(f, 0.55, 'sawtooth', 0.07)); },
   tick: () => tone(1000, 0.05, 'square', 0.08),
   lead: () => { tone(784, 0.1, 'triangle', 0.2); tone(1047, 0.2, 'triangle', 0.2, 1047, 0.1); },
   hurt: () => tone(160, 0.25, 'sawtooth', 0.2, 60),
@@ -370,6 +427,7 @@ addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') return;
   if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); fire(); }
   if (e.code === 'KeyR') reload();
+  if (e.code === 'KeyM') toggleSound();
 });
 
 /* ---------- 방장 (모든 점수를 관리) ---------- */
@@ -473,8 +531,9 @@ function render() {
     ammo = MAG; reloading = false; combo = 0; prevLeader = null; prevScore = 0; prevMyHP = TEAM_HP; prevLeft = null;
     paintCombo(); document.querySelectorAll('.conf').forEach(c => c.remove()); navigator.wakeLock?.request('screen').catch(() => {});
   }
-  if (changed && ph === 'play') { sfx.beep(990); banner('시작!'); }
-  if (ph === 'count' && S.count !== prevCount) { sfx.beep(); $('#countdown').innerHTML = `<span>${S.count}</span>`; }
+  if (changed && ph === 'play') { sfx.go(); banner('시작!'); bgm.start(); }
+  if (changed && ph !== 'play' && ph !== 'count') bgm.stop();
+  if (ph === 'count' && S.count !== prevCount) { sfx.count(S.count); $('#countdown').innerHTML = `<span>${S.count}</span>`; }
   prevCount = S.count;
 
   if (lastEv !== null && S.ev.n !== lastEv && S.ev.id !== me) {
@@ -604,6 +663,8 @@ $('#plist').onclick = e => {
   S.players[id].team = S.players[id].team === 'A' ? 'B' : 'A'; broadcast();
 };
 $('#btnStart').onclick = () => startGame();
+$('#snd').onclick = toggleSound;
+paintSnd();
 $('#btnAgain').onclick = () => { S.phase = 'lobby'; broadcast(); };
 </script>
 </body>
