@@ -84,12 +84,12 @@ button:disabled{opacity:.5}
 #flash.red{box-shadow:inset 0 0 120px 40px #ff2020;animation:fl .5s}
 @keyframes fl{from{opacity:1}to{opacity:0}}
 #beam.on,#muzzle.on{animation:fl .13s}
-#gunWrap{position:absolute;left:50%;bottom:0;width:30vmin;max-width:170px;pointer-events:none;animation:sway 3s ease-in-out infinite}
+#gunWrap{position:absolute;left:50%;bottom:0;width:46vmin;max-width:250px;pointer-events:none;filter:drop-shadow(0 -4px 14px #000a);animation:sway 3s ease-in-out infinite}
 @keyframes sway{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(6px)}}
 #gun{display:block;width:100%}
 #gun.kick{animation:kick .16s}
 @keyframes kick{30%{transform:translateY(18px) rotate(-3deg)}}
-#muzzle{position:absolute;left:50%;top:-22%;width:90%;aspect-ratio:1;margin-left:-45%;border-radius:50%;background:radial-gradient(circle,#fff,#67e8f9aa 35%,#22d3ee00 70%);opacity:0}
+#muzzle{position:absolute;left:50%;top:-14%;width:56%;aspect-ratio:1;margin-left:-28%;border-radius:50%;background:radial-gradient(circle,#fff,#67e8f9aa 35%,#22d3ee00 70%);opacity:0}
 body.shake #cam{animation:shakeCam .16s}
 body.shake #game{animation:shakeUI .16s}
 @keyframes shakeCam{25%{transform:scale(1.04) translate(4px,-3px)}50%{transform:scale(1.04) translate(-4px,3px)}75%{transform:scale(1.04) translate(2px,2px)}}
@@ -195,11 +195,35 @@ body.shake #game{animation:shakeUI .16s}
   <div id="msg"></div>
   <div id="gunWrap">
     <div id="muzzle"></div>
-    <svg id="gun" viewBox="0 0 200 230" aria-hidden="true">
-      <defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#1b2740"/><stop offset=".5" stop-color="#3a5784"/><stop offset="1" stop-color="#1b2740"/></linearGradient></defs>
-      <path d="M72 46 L128 46 L152 230 L48 230 Z" fill="url(#gg)" stroke="#0b1220" stroke-width="4"/>
-      <rect x="86" y="16" width="28" height="36" rx="8" fill="#22d3ee"/>
-      <path d="M80 100 H120 M76 145 H124" stroke="#22d3ee" stroke-width="6" stroke-linecap="round" opacity=".8"/>
+    <svg id="gun" viewBox="0 0 240 300" aria-hidden="true">
+      <defs>
+        <linearGradient id="gTop" x1="0" x2="1"><stop offset="0" stop-color="#15181d"/><stop offset=".35" stop-color="#3b424c"/><stop offset=".5" stop-color="#5b6470"/><stop offset=".65" stop-color="#3b424c"/><stop offset="1" stop-color="#15181d"/></linearGradient>
+        <linearGradient id="gRear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a525d"/><stop offset=".15" stop-color="#2a2f37"/><stop offset="1" stop-color="#0e1014"/></linearGradient>
+        <linearGradient id="gGlove" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a7263"/><stop offset="1" stop-color="#2a2e2b"/></linearGradient>
+        <pattern id="gGrip" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#16181c"/><circle cx="4" cy="4" r="1.6" fill="#2c3138"/></pattern>
+      </defs>
+      <!-- 장갑 낀 두 손 -->
+      <path d="M10 300 C8 255 30 228 62 222 L92 226 L96 300 Z" fill="url(#gGlove)" stroke="#0a0b0c" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M230 300 C232 255 210 228 178 222 L148 226 L144 300 Z" fill="url(#gGlove)" stroke="#0a0b0c" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M24 264 q20 -14 44 -10 M30 284 q18 -10 40 -8 M216 264 q-20 -14 -44 -10 M210 284 q-18 -10 -40 -8" stroke="#0a0b0c" stroke-width="2.5" fill="none" opacity=".7"/>
+      <!-- 몸체·손잡이 -->
+      <path d="M74 214 H166 L172 246 Q120 258 68 246 Z" fill="#101216" stroke="#050607" stroke-width="3"/>
+      <path d="M88 244 H152 L158 300 H82 Z" fill="url(#gGrip)" stroke="#050607" stroke-width="3"/>
+      <!-- 엄지 -->
+      <path d="M58 230 C52 206 56 188 64 180 C72 178 76 186 76 198 L80 234 Z" fill="url(#gGlove)" stroke="#0a0b0c" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M182 230 C188 206 184 188 176 180 C168 178 164 186 164 198 L160 234 Z" fill="url(#gGlove)" stroke="#0a0b0c" stroke-width="3" stroke-linejoin="round"/>
+      <!-- 슬라이드 윗면 -->
+      <path d="M96 36 H144 L168 172 H72 Z" fill="url(#gTop)" stroke="#07080a" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M112 40 L104 160 M128 40 L136 160" stroke="#0b0d10" stroke-width="2" opacity=".7"/>
+      <path d="M133 78 H147 L153 118 H137 Z" fill="#0a0b0d" stroke="#6b7480" stroke-width="1"/>
+      <rect x="113" y="24" width="14" height="16" rx="2" fill="#0d0f12" stroke="#000" stroke-width="2"/><circle cx="120" cy="33" r="3.5" fill="#7cff6b"/>
+      <!-- 슬라이드 뒷면·해머 -->
+      <rect x="66" y="170" width="108" height="50" rx="6" fill="url(#gRear)" stroke="#050607" stroke-width="3"/>
+      <path d="M74 180v34M80 180v34M86 180v34M154 180v34M160 180v34M166 180v34" stroke="#050607" stroke-width="3"/>
+      <rect x="110" y="188" width="20" height="30" rx="5" fill="#1b1e24" stroke="#000" stroke-width="2"/><circle cx="120" cy="199" r="4" fill="#050607"/>
+      <!-- 가늠자 -->
+      <path d="M70 154 H106 V168 H134 V154 H170 V176 H70 Z" fill="#0d0f12" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="94" cy="165" r="3.5" fill="#fff"/><circle cx="146" cy="165" r="3.5" fill="#fff"/>
     </svg>
   </div>
   <button id="btnReload">장전<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/></svg></button>
