@@ -147,9 +147,41 @@ body.ingame #snd{top:auto;right:auto;left:max(16px,env(safe-area-inset-left));bo
 .arrow.l{left:6px;border-right:24px solid #ff3b3b}
 .arrow.r{right:6px;border-left:24px solid #ff3b3b}
 #mission{position:absolute;left:0;right:0;top:calc(max(10px,env(safe-area-inset-top)) + 64px);display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
-#mission .hud{font-weight:800;font-size:15px;text-align:center;width:230px;display:flex;flex-direction:column;gap:4px}
+#mission .hud{font-weight:800;font-size:15px;text-align:center;width:min(290px,64vw);display:flex;flex-direction:column;gap:4px}
 #mission .small{font-size:12px;opacity:.85}
 body.dg #feed{top:calc(max(10px,env(safe-area-inset-top)) + 150px)}
+#story{position:absolute;inset:0;z-index:30;background:#000;overflow:hidden}
+#stImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.9}
+#stImg.kb{animation:kb 14s ease-out both}
+@keyframes kb{from{transform:scale(1.14)}to{transform:scale(1)}}
+#stImg.boss{object-fit:contain;padding:12% 6% 40%;background:radial-gradient(circle at 50% 35%,#4c1d6e,#000 70%)}
+#story::after{content:"";position:absolute;inset:0;background:linear-gradient(#000a,#0000 25%,#0000 42%,#000f 78%);pointer-events:none}
+#stTag{position:absolute;z-index:1;left:16px;top:max(16px,env(safe-area-inset-top));font-size:12px;font-weight:800;letter-spacing:3px;color:#ff5a5a;opacity:.85}
+#stTag::before{content:"● ";animation:blink .6s infinite alternate}
+#stBox{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:20px 20px calc(max(20px,env(safe-area-inset-bottom)) + 64px);max-width:640px;margin:auto}
+#stWho{font-weight:900;font-size:15px;color:#ffb36b;margin-bottom:8px;letter-spacing:.5px}
+#stWho:empty{display:none}
+#stWho.oracle{color:#67e8f9}#stWho.gk{color:#c084fc}
+#stTxt{font-size:21px;line-height:1.55;font-weight:700;min-height:3.2em;text-shadow:0 2px 6px #000}
+#stTxt.sys{font-weight:500;opacity:.92;font-style:italic}
+#stHint{font-size:12px;opacity:.6;margin-top:10px}
+#stNext{position:absolute;z-index:2;right:16px;bottom:max(20px,env(safe-area-inset-bottom));padding:10px 18px;font-size:16px;background:#ffffff22;border:1px solid #fff4;box-shadow:none}
+.mon.ghost{opacity:.12}
+.itm{width:100%;height:100%;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;background:radial-gradient(circle,#ffffff30,#22c55e30 60%,#22c55e00);border:2px solid #86efac;box-shadow:0 0 18px #22c55e;animation:pulse .5s infinite alternate}
+.itm small{font-size:.32em;font-weight:900;white-space:nowrap;margin-top:.15em;text-shadow:0 1px 3px #000}
+.itm.k2{border-color:#ffd23f;box-shadow:0 0 24px #ffd23f}
+.orb{width:100%;height:100%;border-radius:50%}
+.orb.acid{background:radial-gradient(circle at 40% 40%,#fef08a,#a3e635 45%,#4d7c0f00 72%);box-shadow:0 0 20px #a3e635}
+.orb.fireball{background:radial-gradient(circle at 40% 40%,#fff7ed,#fb923c 40%,#dc262600 72%);box-shadow:0 0 26px #f97316}
+#btnNade{display:none;position:absolute;right:max(32px,env(safe-area-inset-right));bottom:calc(max(24px,env(safe-area-inset-bottom)) + 132px);width:84px;height:84px;border-radius:50%;font-size:18px;padding:0;background:#1b2740d9;border:1px solid #fff3}
+body.dg #btnNade{display:block}
+body.story #snd{display:none}
+#flash.heal{box-shadow:inset 0 0 120px 40px #22c55e;animation:fl .6s}
+#flash.boom{background:radial-gradient(circle,#fffb,#ff9a0088 35%,#0000 70%);animation:fl .6s}
+#radio{position:absolute;left:12px;right:12px;margin:auto;max-width:420px;bottom:calc(max(24px,env(safe-area-inset-bottom)) + 236px);background:#03121acc;border:1px solid #67e8f9aa;border-radius:12px;padding:8px 12px;font-size:15px;font-weight:700;line-height:1.4;pointer-events:none;box-shadow:0 0 18px #22d3ee44}
+#radio b{color:#67e8f9}
+#radio.on{animation:fade 4.5s forwards}
+#diffBtns button.on.hard{background:linear-gradient(#ff5a5a,#c81e1e);box-shadow:0 4px 0 #7f1010}
 @media (prefers-reduced-motion:reduce){body.shake #cam,body.shake #game{animation:none}}
 </style>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -165,7 +197,7 @@ body.dg #feed{top:calc(max(10px,env(safe-area-inset-top)) + 150px)}
     <h1>폰<b>샷</b></h1>
   </div>
   <p class="sub">폰을 들고 친구를 조준!<br>최대 6명이 함께하는 거실 레이저 태그</p>
-  <div class="chips"><span class="chip h">머리 100점</span><span class="chip b">몸통 50점</span><span class="chip l">팔다리 20점</span><span class="chip">🐉 던전 협동</span></div>
+  <div class="chips"><span class="chip h">머리 100점</span><span class="chip b">몸통 50점</span><span class="chip l">팔다리 20점</span><span class="chip">🚨 협동 작전 「블랙게이트」</span></div>
   <div class="card">
     <h3>내 이름</h3>
     <input id="name" maxlength="10" placeholder="이름 (10자까지)" autocomplete="off">
@@ -187,8 +219,10 @@ body.dg #feed{top:calc(max(10px,env(safe-area-inset-top)) + 150px)}
   <div class="card">
     <h3>게임 방식</h3>
     <div class="row" id="modeBtns"><button data-mode="solo">개인전</button><button data-mode="team">팀전</button><button data-mode="dungeon">던전</button></div>
+    <h3 id="diffH">난이도</h3>
+    <div class="row" id="diffBtns"><button data-diff="easy">하</button><button data-diff="normal">중</button><button data-diff="hard" class="hard">상</button></div>
     <h3 id="timeH">플레이 시간</h3>
-    <div class="row" id="timeBtns"><button data-min="3">3분</button><button data-min="5">5분</button><button data-min="7">7분</button><button data-min="10">10분</button></div>
+    <div class="row" id="timeBtns"></div>
     <p class="small" id="ruleTxt"></p>
   </div>
   <div class="card">
@@ -212,7 +246,7 @@ body.dg #feed{top:calc(max(10px,env(safe-area-inset-top)) + 150px)}
   </div>
   <div id="mission" class="hide">
     <div class="hud" id="dWrap"><div id="mTxt"></div><div class="bar"><i id="dBar" style="background:#22c55e"></i></div><div id="dHp" class="small"></div></div>
-    <div class="hud hide" id="bossBox"><div>🔥 용암 마왕</div><div class="bar"><i id="bossBar" style="background:#ff7a1a"></i></div></div>
+    <div class="hud hide" id="bossBox"><div id="bossName"></div><div class="bar"><i id="bossBar" style="background:#ff7a1a"></i></div></div>
   </div>
   <div id="feed"></div>
   <div id="beam"></div>
@@ -229,7 +263,10 @@ body.dg #feed{top:calc(max(10px,env(safe-area-inset-top)) + 150px)}
   </div>
   <button id="btnReload">장전<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/></svg></button>
   <button id="btnFire">발사</button>
+  <button id="btnNade">💣 2</button>
+  <div id="radio" class="hide"></div>
   <div id="countdown" class="hide"></div>
+  <div id="story" class="hide"><img id="stImg" alt=""><div id="stTag">BLACKGATE · 작전 기록</div><div id="stBox"><div id="stWho"></div><div id="stTxt"></div><div id="stHint"></div></div><button id="stNext">다음 ▶</button></div>
 </section>
 
 <section id="result" class="screen hide">
@@ -243,7 +280,8 @@ body.dg #feed{top:calc(max(10px,env(safe-area-inset-top)) + 150px)}
 <script type="module">
 import { PoseLandmarker, FilesetResolver } from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs';
 import { classifyHit, POINTS } from './hit.js';
-import { KINDS, STAGES, D_HP, viewDir, project, hitTest, newDungeon, stepWorld, damage, wrap } from './dungeon.js';
+import { KINDS, STAGES, DIFF, ITEMS, D_HP, viewDir, project, hitTest, blastIds, newDungeon, stepWorld, damage, pickup, nextStage, wrap } from './dungeon.js';
+import { STORY, ORDER, lineSec } from './story.js';
 
 const WASM = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm';
 const MODEL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
@@ -261,6 +299,10 @@ let S = null, playEnd = 0, me = null, isHost = false, peer = null, hostConn = nu
 const conns = {};
 let landmarker = null, aiReady = false, aimPart = null, lastDet = 0, detGap = 66;
 let ammo = MAG, reloading = false, lastShot = 0, combo = 0;
+// 던전 전용: 무기(rev 리볼버·k2 소총), 버프 끝나는 시각, 수류탄, 연사 버튼 누르는 중
+let weapon = 'rev', k2Ammo = 0, powerUntil = 0, magUntil = 0, nades = 2, firing = false, lastGift = null, lastRadio = null, prevPart = null, storyStart = 0;
+const K2_MAG = 50;
+const magSize = () => Date.now() < magUntil ? 12 : MAG;
 let prevStage = null, lastEv = null, prevPhase = null, prevCount = null, prevLeft = null, prevLeader = null, prevScore = 0, prevMyHP = TEAM_HP;
 
 /* ---------- 소리 (WebAudio 합성) ---------- */
@@ -340,6 +382,12 @@ const sfx = {
   hurt: () => tone(160, 0.25, 'sawtooth', 0.2, 60),
   win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.3, 'triangle', 0.2, f, i * 0.14)),
   end: () => [523, 440, 392].forEach((f, i) => tone(f, 0.3, 'triangle', 0.18, f, i * 0.18)),
+  rifle: () => { noise(0.14, 0.75, 'lowpass', 6500, 400); noise(0.03, 0.5, 'highpass', 3000); tone(150, 0.08, 'sine', 0.6, 55); },
+  toss: () => { tone(300, 0.15, 'triangle', 0.12, 700); noise(0.2, 0.15, 'bandpass', 900, 2200); },
+  boom: () => { noise(1.4, 1, 'lowpass', 3000, 50); tone(70, 0.9, 'sine', 1, 24); noise(0.9, 0.3, 'bandpass', 600, 120, 0.1); },
+  pick: () => { tone(880, 0.08, 'sine', 0.22); tone(1320, 0.16, 'sine', 0.22, 1760, 0.08); },
+  radio: () => { noise(0.12, 0.18, 'bandpass', 1800); tone(1400, 0.04, 'square', 0.05, 1400, 0.1); },
+  blip: () => tone(1100, 0.03, 'square', 0.04),
   kill: () => { noise(0.3, 0.6, 'bandpass', 2500, 250); tone(500, 0.18, 'square', 0.12, 1400); },
   roar: () => { tone(70, 1.3, 'sawtooth', 0.5, 38); noise(1.3, 0.45, 'lowpass', 700, 120); },
 };
@@ -373,6 +421,7 @@ function sendReady() {
 }
 function loop(t) {
   requestAnimationFrame(loop);
+  if (firing && weapon === 'k2') fire(); // K2는 누르고 있으면 연사
   if (S?.mode === 'dungeon' || monEls.size) return drawMons(); // 던전은 사람 인식 AI를 안 씀
   const live = S && (S.phase === 'count' || S.phase === 'play');
   if (!live || !landmarker || cam.readyState < 2 || t - lastDet < detGap) return;
@@ -402,7 +451,7 @@ addEventListener('pointermove', e => {
 addEventListener('pointerup', () => (drag = null));
 function drawMons() {
   const live = S && (S.phase === 'count' || S.phase === 'play') && S.dg;
-  const mons = live ? S.dg.mons : [], w = innerWidth, h = innerHeight, seen = new Set();
+  const mons = live ? [...S.dg.mons, ...S.dg.items] : [], w = innerWidth, h = innerHeight, seen = new Set();
   const ty = (sensor?.yaw ?? 0) + dragYaw, tp = Math.max(-60, Math.min(60, (sensor?.pitch ?? 0) + dragPitch));
   view.yaw = (view.yaw + wrap(ty - view.yaw) * 0.35 + 360) % 360; view.pitch += (tp - view.pitch) * 0.35; // 손떨림 완화
   for (const m of mons) {
@@ -410,21 +459,27 @@ function drawMons() {
     let el = monEls.get(m.id);
     if (!el) {
       el = { box: document.createElement('div'), arrow: document.createElement('div') };
-      el.box.className = 'mon'; el.box.innerHTML = `<div class="hpb"><i></i></div><img src="mon/${m.k}.webp" alt="">`;
+      const K = KINDS[m.k];
+      el.box.className = 'mon';
+      el.box.innerHTML = '<div class="hpb"><i></i></div>' + (m.k === 'item' ? `<div class="itm ${m.t}">${ITEMS[m.t].icon}<small>${ITEMS[m.t].name}</small></div>` : K.proj ? `<div class="orb ${m.k}"></div>` : `<img src="mon/${K.img || m.k}.webp" alt="">`);
       $('#monLayer').append(el.box, el.arrow); monEls.set(m.id, el);
     }
     const p = project(m, view, w, h), vis = p.x > -p.size / 2 && p.x < w + p.size / 2;
+    const boss = KINDS[m.k].boss, minor = m.k === 'item' || m.k === 'decoy' || KINDS[m.k].proj;
     el.box.style.display = vis ? '' : 'none';
-    el.arrow.style.display = vis ? 'none' : '';
+    el.arrow.style.display = vis || minor ? 'none' : '';
     if (vis) {
-      Object.assign(el.box.style, { width: p.size + 'px', height: p.size + 'px', transform: `translate(${p.x - p.size / 2}px,${p.y - p.size / 2}px)`, zIndex: m.k === 'boss' ? 1 : 10 + Math.round((1 - m.dist) * 80) });
-      el.box.classList.toggle('near', m.k !== 'boss' && m.dist < 0.3);
-      el.box.firstChild.style.display = m.max > 1 ? '' : 'none';
-      el.box.firstChild.firstChild.style.width = (m.hp / m.max) * 100 + '%';
+      Object.assign(el.box.style, { width: p.size + 'px', height: p.size + 'px', fontSize: p.size * 0.42 + 'px', transform: `translate(${p.x - p.size / 2}px,${p.y - p.size / 2}px)`, zIndex: boss || m.k === 'decoy' ? 1 : m.k === 'item' ? 95 : 10 + Math.round((1 - m.dist) * 80) });
+      el.box.classList.toggle('near', !boss && !minor && m.dist < 0.3);
+      el.box.classList.toggle('ghost', !!m.hide);
+      const armor = m.armor > 0, hb = el.box.firstChild;
+      hb.style.display = m.max > 1 && !minor ? '' : 'none';
+      hb.firstChild.style.width = (armor ? m.armor / m.armorMax : m.hp / m.max) * 100 + '%';
+      hb.firstChild.style.background = armor ? '#cbd5e1' : '';
     } else { // 화면 밖 몬스터는 가장자리 화살표로 (가까울수록 진하게)
       el.arrow.className = 'arrow ' + (p.dx < 0 ? 'l' : 'r');
       el.arrow.style.top = Math.max(140, Math.min(h - 220, p.y)) + 'px';
-      el.arrow.style.opacity = m.k === 'boss' ? 1 : 0.35 + (1 - m.dist) * 0.65;
+      el.arrow.style.opacity = boss ? 1 : 0.35 + (1 - m.dist) * 0.65;
     }
   }
   for (const [id, el] of monEls) if (!seen.has(id)) { monEls.delete(id); el.arrow.remove(); el.box.classList.add('die'); setTimeout(() => el.box.remove(), 350); }
@@ -432,7 +487,29 @@ function drawMons() {
   aimMon = live ? hitTest(mons, view, w, h) : null;
   if (aimMon && !was && S.phase === 'play') { sfx.lock(); navigator.vibrate?.(8); }
   $('#cross').classList.toggle('lock', !!aimMon);
-  $('#aimLbl').textContent = aimMon ? KINDS[aimMon.k].name + (aimMon.crit ? ' · 약점!' : '') : '';
+  const it = aimMon?.k === 'item' && S.dg.items.find(x => x.id === aimMon.id);
+  $('#aimLbl').textContent = !aimMon ? '' : it ? `${ITEMS[it.t].icon} ${ITEMS[it.t].name} — 쏘면 획득` : KINDS[aimMon.k].name + (S.dg.mons.find(x => x.id === aimMon.id)?.armor > 0 ? ' · 장갑' : aimMon.crit ? ' · 약점!' : '');
+}
+function setGun() { $('#gun').src = weapon === 'k2' ? 'k2.webp' : 'gun.webp'; }
+function applyGift(t) { // 내가 주운 개인 아이템
+  const now = Date.now();
+  if (t === 'power') { powerUntil = now + 15000; banner('💥 강화탄 15초!'); }
+  if (t === 'mag') { magUntil = now + 20000; if (weapon === 'rev') { ammo = 12; reloading = false; } banner('🔫 확장 탄창 20초!'); }
+  if (t === 'nade') { nades++; banner('💣 수류탄 +1'); }
+  if (t === 'k2') { weapon = 'k2'; k2Ammo = K2_MAG; setGun(); banner('🪖 K2 소총 획득!'); sfx.lead(); navigator.vibrate?.([60, 40, 120]); }
+  paintAmmo(); paintNade();
+}
+function paintNade() { $('#btnNade').textContent = `💣 ${nades}`; $('#btnNade').disabled = nades <= 0; }
+function throwNade() {
+  if (S?.phase !== 'play' || S.mode !== 'dungeon' || nades <= 0) return;
+  nades--; paintNade(); sfx.toss(); navigator.vibrate?.(20);
+  setTimeout(() => { // 1초 뒤 조준한 곳 주변에서 폭발
+    if (S?.phase !== 'play') return;
+    const ids = blastIds(S.dg.mons, view);
+    sfx.boom(); flash('boom'); retrig(document.body, 'shake'); navigator.vibrate?.(160); sparks(true);
+    pop(ids.length ? `💣 ${ids.length}개 명중!` : '💣 빗나감', true);
+    isHost ? hostNade('host', ids) : hostConn.send({ t: 'nade', ids });
+  }, 900);
 }
 
 /* ---------- 연출 ---------- */
@@ -469,21 +546,27 @@ function paintCombo() {
 
 /* ---------- 사격 ---------- */
 function fire() {
-  if (S?.phase !== 'play' || reloading) return;
+  const k2 = weapon === 'k2';
+  if (S?.phase !== 'play' || (reloading && !k2)) return;
   const now = performance.now();
-  if (now - lastShot < 220) return;
-  if (ammo <= 0) { sfx.empty(); retrig($('#reloadMsg'), 'nudge'); navigator.vibrate?.(30); return; }
-  lastShot = now; ammo--; sfx.shot(); paintAmmo();
+  if (now - lastShot < (k2 ? 95 : 220)) return;
+  if (!k2 && ammo <= 0) { sfx.empty(); retrig($('#reloadMsg'), 'nudge'); navigator.vibrate?.(30); return; }
+  lastShot = now;
+  if (k2) { k2Ammo--; sfx.rifle(); } else { ammo--; sfx.shot(); }
   retrig(document.body, 'shake'); retrig($('#gun'), 'kick'); retrig($('#muzzle'), 'on'); retrig($('#beam'), 'on');
+  if (k2 && k2Ammo <= 0) { weapon = 'rev'; firing = false; setGun(); flashMsg('K2 탄약 소진 — 리볼버로 전환'); }
+  paintAmmo();
   if (S.mode === 'dungeon') {
     const t = aimMon;
     if (!t) { combo = 0; paintCombo(); return; }
+    if (t.k === 'item') { sfx.pick(); pop('획득!', true); isHost ? hostPick('host', t.id) : hostConn.send({ t: 'pick', id: t.id }); return; }
+    const dmg = (t.crit ? 2 : 1) * (Date.now() < powerUntil ? 2 : 1);
     combo++; paintCombo(); (t.crit ? sfx.head : sfx.hit)(combo);
     navigator.vibrate?.(t.crit ? [40, 30, 80] : 40);
     retrig($('#hm'), t.crit ? 'on head' : 'on'); if (!t.crit) $('#hm').classList.remove('head');
     const el = monEls.get(t.id)?.box; if (el) { el.classList.add('hurt'); setTimeout(() => el.classList.remove('hurt'), 110); }
-    sparks(t.crit); pop(t.crit ? '약점! ×2' : '명중', t.crit);
-    isHost ? hostMonHit('host', t.id, t.crit) : hostConn.send({ t: 'mhit', id: t.id, crit: t.crit });
+    sparks(t.crit); if (!k2 || combo % 3 === 1) pop(t.crit ? `약점! −${dmg}` : `명중 −${dmg}`, t.crit);
+    isHost ? hostMonHit('host', t.id, dmg, t.crit) : hostConn.send({ t: 'mhit', id: t.id, dmg, crit: t.crit });
     return;
   }
   const part = aimPart; // ponytail: 최근 판정(66ms 이내)을 쓴다 — 더 정확해야 하면 발사 순간 다시 검사
@@ -501,27 +584,41 @@ function fire() {
 if (location.hash === '#test') { // 자동 점검용
   window.testFire = p => { aimPart = p; fire(); };
   window.testLook = k => { const m = S.dg?.mons.find(x => !k || x.k === k); if (m) { dragYaw = m.yaw - (sensor?.yaw ?? 0); dragPitch = m.pitch; } };
-  window.testMon = crit => { const m = S.dg?.mons.find(x => x.k !== 'boss') || S.dg?.mons[0]; aimMon = m && { id: m.id, k: m.k, crit }; fire(); };
+  window.testMon = crit => { const m = S.dg?.mons.find(x => !KINDS[x.k].boss && !x.hide) || S.dg?.mons.find(x => !x.hide); aimMon = m && { id: m.id, k: m.k, crit }; fire(); };
+  window.testItem = () => { const it = S.dg?.items[0]; if (it) { aimMon = { id: it.id, k: 'item', crit: false }; fire(); return it.t; } };
+  window.testNade = () => { const m = S.dg?.mons[0]; if (m) { dragYaw = m.yaw - (sensor?.yaw ?? 0); dragPitch = m.pitch; } setTimeout(throwNade, 400); };
+  window.testGift = t => applyGift(t);
 }
 
 function reload() {
-  if (S?.phase !== 'play' || reloading || ammo === MAG) return;
-  reloading = true; sfx.reload(); paintAmmo();
-  setTimeout(() => { ammo = MAG; reloading = false; paintAmmo(); navigator.vibrate?.(20); }, 1500);
+  if (S?.phase !== 'play' || reloading || weapon === 'k2' || ammo >= magSize()) return;
+  const ms = Date.now() < magUntil ? 800 : 1500; // 확장 탄창이면 장전도 빠름
+  reloading = true; sfx.reload(); $('#btnReload circle').style.animationDuration = ms + 'ms'; paintAmmo();
+  setTimeout(() => { ammo = magSize(); reloading = false; paintAmmo(); navigator.vibrate?.(20); }, ms);
 }
 function paintAmmo() {
-  $('#ammo').textContent = reloading ? '장전 중…' : `${ammo} / ${MAG}`;
+  if (weapon === 'k2') {
+    $('#ammo').textContent = `K2 ${k2Ammo} / ${K2_MAG}`; $('#ammo').classList.toggle('low', k2Ammo <= 10);
+    $('#pips').innerHTML = Array.from({ length: 10 }, (_, i) => `<i class="${i < Math.ceil(k2Ammo / 5) ? 'on' : ''}"></i>`).join('');
+    $('#btnReload').classList.remove('need'); $('#reloadMsg').classList.add('hide'); return;
+  }
+  const mag = magSize();
+  $('#ammo').textContent = reloading ? '장전 중…' : `${ammo} / ${mag}`;
   $('#ammo').classList.toggle('low', !reloading && ammo <= 2);
-  $('#pips').innerHTML = Array.from({ length: MAG }, (_, i) => `<i class="${i < ammo && !reloading ? 'on' : ''}"></i>`).join('');
+  $('#pips').innerHTML = Array.from({ length: Math.max(mag, ammo) }, (_, i) => `<i class="${i < ammo && !reloading ? 'on' : ''}"></i>`).join('');
   $('#btnReload').classList.toggle('need', !reloading && ammo === 0);
   $('#reloadMsg').classList.toggle('hide', reloading || ammo > 0 || S?.phase !== 'play');
   $('#btnReload').classList.toggle('ing', reloading);
 }
-$('#btnFire').addEventListener('pointerdown', e => { e.preventDefault(); fire(); });
+$('#btnFire').addEventListener('pointerdown', e => { e.preventDefault(); firing = true; fire(); });
+for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) $('#btnFire').addEventListener(ev, () => (firing = false));
+$('#btnNade').addEventListener('pointerdown', e => { e.preventDefault(); throwNade(); });
+addEventListener('keyup', e => { if (e.code === 'Space' || e.code === 'Enter') firing = false; });
 $('#btnReload').addEventListener('pointerdown', e => { e.preventDefault(); reload(); });
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') return;
-  if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); fire(); }
+  if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); firing = true; fire(); }
+  if (e.code === 'KeyG') throwNade();
   if (e.code === 'KeyR') reload();
   if (e.code === 'KeyM') toggleSound();
   const turn = { ArrowLeft: [-5, 0], ArrowRight: [5, 0], ArrowUp: [0, 4], ArrowDown: [0, -4] }[e.code];
@@ -529,7 +626,7 @@ addEventListener('keydown', e => {
 });
 
 /* ---------- 방장 (모든 점수를 관리) ---------- */
-const newState = () => ({ phase: 'lobby', code: '', mode: 'solo', minutes: 3, left: 180, count: 0, teamHP: { A: TEAM_HP, B: TEAM_HP }, players: {}, ev: { n: 0, id: '', text: '' }, winner: null });
+const newState = () => ({ phase: 'lobby', code: '', mode: 'solo', diff: 'normal', minutes: 3, left: 180, count: 0, teamHP: { A: TEAM_HP, B: TEAM_HP }, players: {}, ev: { n: 0, id: '', text: '' }, winner: null });
 function addPlayer(id, name) {
   const n = { A: 0, B: 0 }, used = new Set();
   Object.values(S.players).forEach(p => { n[p.team]++; used.add(p.color); });
@@ -557,13 +654,15 @@ function openHostPeer() {
 }
 function onHostMsg(c, m) {
   if (m.t === 'join') {
-    if (S.phase === 'count' || S.phase === 'play') return reject(c, '게임이 진행 중이에요. 끝나면 다시 들어와 주세요.');
+    if (S.phase !== 'lobby' && S.phase !== 'end') return reject(c, '게임이 진행 중이에요. 끝나면 다시 들어와 주세요.');
     if (Object.keys(S.players).length >= MAX) return reject(c, '방이 꽉 찼어요. (최대 6명)');
     conns[c.peer] = c; addPlayer(c.peer, String(m.name || '')); broadcast();
   } else if (!S.players[c.peer]) return;
   else if (m.t === 'ready') { S.players[c.peer].ready = true; broadcast(); }
   else if (m.t === 'hit' && POINTS[m.part]) hostHit(c.peer, m.part);
-  else if (m.t === 'mhit') hostMonHit(c.peer, m.id, !!m.crit);
+  else if (m.t === 'mhit') hostMonHit(c.peer, m.id, Math.max(1, Math.min(4, m.dmg | 0)), !!m.crit);
+  else if (m.t === 'nade' && Array.isArray(m.ids)) hostNade(c.peer, m.ids.slice(0, 30));
+  else if (m.t === 'pick') hostPick(c.peer, m.id);
 }
 function reject(c, msg) { c.send({ t: 'no', msg }); setTimeout(() => c.close(), 500); }
 function hostHit(id, part) {
@@ -579,19 +678,54 @@ function hostHit(id, part) {
   }
   broadcast();
 }
-function hostMonHit(id, monId, crit) {
+function hostMonHit(id, monId, dmg, crit, quiet) {
   const p = S.players[id];
   if (S.phase !== 'play' || !p || S.mode !== 'dungeon') return;
-  const r = damage(S.dg, monId, crit);
+  const r = damage(S.dg, monId, dmg);
   if (!r) return; // 이미 다른 친구가 잡은 몬스터
   p.hits++; if (crit) p.heads++;
-  if (r.killed) {
+  if (r.killed && KINDS[r.k].pts) {
     const pts = KINDS[r.k].pts;
     p.score += pts; p.kills++;
-    S.ev = { n: S.ev.n + 1, id, text: `${p.name} ${KINDS[r.k].name} 처치 +${pts}` };
+    S.ev = { n: S.ev.n + 1, id, kind: 'kill', pts, text: `${p.name} ${KINDS[r.k].name} 처치 +${pts}` };
   }
-  if (S.dg.result) return endGame();
+  if (!quiet) afterHit();
+}
+function afterHit() {
+  const D = S.dg;
+  if (D.result === 'clear') return startStory('clear');
+  if (D.result) return endGame();
+  if (D.wait) return startStory(ORDER[D.stage + 1]); // 보스 처치 → 다음 작전 브리핑
   broadcast();
+}
+function hostNade(id, ids) {
+  if (S.phase !== 'play' || S.mode !== 'dungeon') return;
+  for (const mid of ids) hostMonHit(id, mid, 4, false, true);
+  afterHit();
+}
+function hostPick(id, itemId) {
+  const p = S.players[id];
+  if (S.phase !== 'play' || !p || S.mode !== 'dungeon') return;
+  const t = pickup(S.dg, itemId);
+  if (!t) return;
+  S.ev = { n: S.ev.n + 1, id, kind: 'item', text: `${p.name} ${ITEMS[t].icon} ${ITEMS[t].name} 획득${ITEMS[t].team ? ' (팀 전체)' : ''}` };
+  if (!ITEMS[t].team) S.gift = { n: (S.gift?.n || 0) + 1, to: id, t };
+  broadcast();
+}
+// 스토리: 방장이 대사를 넘기고(자동 또는 '다음' 버튼) 모든 폰에 같이 보여 줌. 스토리 중엔 제한 시간이 멈춤
+function startStory(key) {
+  if (S.phase === 'play') storyStart = Date.now();
+  S.phase = 'story'; S.story = { key, i: 0, t: lineSec(STORY[key][0].text) };
+  broadcast();
+}
+function advStory() {
+  if (S.phase !== 'story') return;
+  const st = S.story;
+  if (++st.i < STORY[st.key].length) { st.t = lineSec(STORY[st.key][st.i].text); return broadcast(); }
+  if (st.key === 'clear') return endGame();
+  if (st.key === 'intro') playEnd = Date.now() + S.minutes * 60000;
+  else { nextStage(S.dg); playEnd += Date.now() - storyStart; }
+  S.phase = 'play'; broadcast();
 }
 function simTick() {
   if (S.phase !== 'play' || S.mode !== 'dungeon') return;
@@ -601,18 +735,24 @@ function simTick() {
 }
 function tick() {
   // 남은 시간은 실제 시계로 계산 (방장 폰이 바빠 tick이 늦어져도 정확하게)
-  if (S.phase === 'count') { if (--S.count <= 0) { S.phase = 'play'; playEnd = Date.now() + S.minutes * 60000; } broadcast(); }
+  if (S.phase === 'count') {
+    if (--S.count <= 0) { if (S.mode === 'dungeon') return startStory('intro'); S.phase = 'play'; playEnd = Date.now() + S.minutes * 60000; }
+    broadcast();
+  }
+  else if (S.phase === 'story') { if (--S.story.t <= 0) advStory(); }
   else if (S.phase === 'play') { S.left = Math.max(0, Math.ceil((playEnd - Date.now()) / 1000)); if (!S.left) return endGame(); broadcast(); }
 }
 function endGame() {
   S.phase = 'end';
   if (S.mode === 'team') S.winner = S.teamHP.A === S.teamHP.B ? 'draw' : S.teamHP.A > S.teamHP.B ? 'A' : 'B';
   if (S.mode === 'dungeon') S.winner = S.dg.result || 'timeout';
+  S.story = null;
   broadcast();
 }
 function startGame() {
   Object.values(S.players).forEach(p => Object.assign(p, { score: 0, hits: 0, heads: 0, kills: 0 }));
-  S.dg = S.mode === 'dungeon' ? newDungeon(Object.keys(S.players).length) : null;
+  S.dg = S.mode === 'dungeon' ? newDungeon(Object.keys(S.players).length, S.diff) : null;
+  S.gift = null;
   Object.assign(S, { teamHP: { A: TEAM_HP, B: TEAM_HP }, left: S.minutes * 60, count: 3, phase: 'count', winner: null });
   broadcast();
 }
@@ -651,12 +791,13 @@ function render() {
   prevPhase = ph;
   document.body.classList.toggle('dg', S.mode === 'dungeon');
   if (changed && ph === 'count') {
-    ammo = MAG; reloading = false; combo = 0; prevStage = null; prevLeader = null; prevScore = 0; prevMyHP = TEAM_HP; prevLeft = null;
+    ammo = MAG; reloading = false; combo = 0; prevStage = null; prevPart = null; lastGift = S.gift?.n ?? 0; lastRadio = S.dg?.radio.n ?? 0;
+    weapon = 'rev'; k2Ammo = 0; powerUntil = 0; magUntil = 0; nades = 2; firing = false; setGun(); paintNade(); prevLeader = null; prevScore = 0; prevMyHP = TEAM_HP; prevLeft = null;
     paintCombo(); document.querySelectorAll('.conf').forEach(c => c.remove()); navigator.wakeLock?.request('screen').catch(() => {});
   }
   if (changed && ph === 'play') {
-    sfx.go(); banner('시작!'); bgm.start();
-    if (S.mode === 'dungeon') feedMsg(sensor ? '📱 몸을 돌려 몬스터를 찾으세요! 빨간 화살표 쪽에 있어요' : '🖐 화면을 끌어서(또는 방향키로) 둘러보세요');
+    sfx.go(); banner(S.mode === 'dungeon' ? STAGES[S.dg.stage].name.split(' · ')[1] + ' 진입' : '시작!'); bgm.start();
+    if (S.mode === 'dungeon' && S.dg.stage === 0) feedMsg(sensor ? '📱 몸을 돌려 몬스터를 찾으세요! 빨간 화살표 쪽에 있어요' : '🖐 화면을 끌어서(또는 방향키로) 둘러보세요');
   }
   if (changed && ph !== 'play' && ph !== 'count') bgm.stop();
   if (ph === 'count' && S.count !== prevCount) { sfx.count(S.count); $('#countdown').innerHTML = `<span>${S.count}</span>`; }
@@ -665,7 +806,14 @@ function render() {
   if (lastEv !== null && S.ev.n !== lastEv && S.ev.id !== me) {
     const p = S.players[S.ev.id];
     feedMsg(`<i style="background:${COLORS[p?.color ?? 0]}"></i>${esc(S.ev.text)}`);
-  } else if (lastEv !== null && S.ev.n !== lastEv && S.mode === 'dungeon') { sfx.kill(); flashMsg('💥 처치! ' + S.ev.text.split(' ').pop()); }
+  } else if (lastEv !== null && S.ev.n !== lastEv && S.mode === 'dungeon') {
+    if (S.ev.kind === 'kill') { sfx.kill(); flashMsg(`💥 처치! +${S.ev.pts}`); } else flashMsg(S.ev.text.slice(S.ev.text.indexOf(' ') + 1));
+  }
+  if (S.gift && S.gift.n !== lastGift) { if (lastGift !== null && S.gift.to === me) applyGift(S.gift.t); lastGift = S.gift.n; }
+  if (S.dg && S.dg.radio.n !== lastRadio) {
+    if (lastRadio !== null && S.dg.radio.text) { $('#radio').innerHTML = `<b>📻 오라클</b> ${esc(S.dg.radio.text)}`; $('#radio').classList.remove('hide'); retrig($('#radio'), 'on'); sfx.radio(); }
+    lastRadio = S.dg.radio.n;
+  }
   lastEv = S.ev.n;
 
   if (ph === 'play' && my) {
@@ -683,18 +831,40 @@ function render() {
     } else {
       const dg = S.mode === 'dungeon', hp = dg ? S.dg.hp : S.teamHP[my.team];
       if (hp < prevMyHP) { flash('red'); sfx.hurt(); navigator.vibrate?.(90); retrig($(dg ? '#dWrap' : '#wrap' + my.team), 'hurt'); }
+      else if (dg && hp > prevMyHP && prevStage === S.dg.stage) flash('heal');
       prevMyHP = hp;
-      if (dg && S.dg.stage !== prevStage) {
-        const st = STAGES[S.dg.stage];
-        if (prevStage !== null) { if (st.boss) { banner('⚠️ 보스 등장!'); sfx.roar(); navigator.vibrate?.([200, 80, 200]); } else { banner(`${st.name} 도착!`); sfx.lead(); } }
-        prevStage = S.dg.stage;
+      if (dg && S.dg.stage !== prevStage) { if (prevStage !== null) { nades = 2; paintNade(); } prevStage = S.dg.stage; prevPart = 'wave'; } // 작전마다 수류탄 2개
+      if (dg && S.dg.part !== prevPart) {
+        if (S.dg.part === 'boss') { banner(`⚠️ ${KINDS[STAGES[S.dg.stage].boss].name}`); sfx.roar(); navigator.vibrate?.([200, 80, 200]); }
+        prevPart = S.dg.part;
       }
     }
   }
 
+  $('#story').classList.toggle('hide', ph !== 'story'); document.body.classList.toggle('story', ph === 'story');
+  if (ph === 'story') renderStory();
   if (ph === 'lobby') { show('lobby'); renderLobby(); }
-  else if (ph === 'count' || ph === 'play') { show('game'); renderHUD(); }
+  else if (ph === 'count' || ph === 'play' || ph === 'story') { show('game'); renderHUD(); }
   else { show('result'); if (changed) renderResult(); }
+}
+
+let stKey = null, typeT = null;
+function renderStory() {
+  const st = S.story, line = STORY[st.key][st.i], k = st.key + st.i;
+  $('#stNext').classList.toggle('hide', !isHost);
+  $('#stHint').textContent = isHost ? '' : '방장이 대사를 넘겨요';
+  if (k === stKey) return;
+  stKey = k;
+  // 대사 속 A·B 자리에 참가자 이름을 돌아가며 넣음
+  const ns = Object.values(S.players).map(p => p.name), o = ORDER.indexOf(st.key) * 2;
+  const A = ns[o % ns.length], B = ns[(o + 1) % ns.length], txt = line.text.replace(/\{A\}/g, A).replace(/\{B\}/g, B);
+  const boss = line.img.startsWith('mon:'), src = boss ? `mon/${line.img.slice(4)}.webp` : `cut/${line.img}.webp`, img = $('#stImg');
+  if (img.getAttribute('src') !== src) { img.src = src; img.className = boss ? 'boss' : ''; if (!boss) retrig(img, 'kb'); }
+  $('#stWho').textContent = { sys: '', oracle: '📻 오라클 · 관제관', gk: '❓ ???', A: `${A} 요원`, B: `${B} 요원` }[line.who];
+  $('#stWho').className = line.who;
+  $('#stTxt').className = line.who === 'sys' ? 'sys' : '';
+  clearInterval(typeT); let n = 0; $('#stTxt').textContent = '';
+  typeT = setInterval(() => { $('#stTxt').textContent = txt.slice(0, ++n); if (n % 3 === 0) sfx.blip(); if (n >= txt.length) clearInterval(typeT); }, 32);
 }
 
 function renderLobby() {
@@ -704,15 +874,19 @@ function renderLobby() {
     $('#qr').innerHTML = q.createImgTag(5, 8);
   }
   document.querySelectorAll('#modeBtns button').forEach(b => { b.classList.toggle('on', b.dataset.mode === S.mode); b.disabled = !isHost; });
+  const dgm = S.mode === 'dungeon', times = dgm ? [10, 15, 20] : [3, 5, 7, 10];
+  if ($('#timeBtns').dataset.k !== String(times)) { $('#timeBtns').dataset.k = String(times); $('#timeBtns').innerHTML = times.map(n => `<button data-min="${n}">${n}분</button>`).join(''); }
   document.querySelectorAll('#timeBtns button').forEach(b => { b.classList.toggle('on', +b.dataset.min === S.minutes); b.disabled = !isHost; });
+  $('#diffH').classList.toggle('hide', !dgm); $('#diffBtns').classList.toggle('hide', !dgm);
+  document.querySelectorAll('#diffBtns button').forEach(b => { b.classList.toggle('on', b.dataset.diff === S.diff); b.disabled = !isHost; });
   $('#timeH').textContent = S.mode === 'dungeon' ? '제한 시간' : '플레이 시간';
   $('#ruleTxt').textContent = S.mode === 'dungeon'
-    ? `다 같이 몬스터를 물리쳐요! 1층·2층에서 몬스터를 정해진 수만큼 잡으면 다음 층, 보스층의 용암 마왕을 쓰러뜨리면 클리어. 몬스터가 코앞까지 오면 팀 체력이 깎여요. 몬스터 윗부분(약점)을 맞히면 2배 피해! 제한 시간 ${S.minutes}분.`
+    ? `특수균열대응팀 「블랙게이트」 2기로 투입! 작전 5개를 차례로 끝내고 최종 보스를 쓰러뜨리면 클리어. 몬스터가 코앞까지 오면 팀 체력이 깎이고, 윗부분(약점)을 맞히면 2배 피해. 쓰러진 몬스터가 떨어뜨린 아이템은 쏴서 줍고, 💣 수류탄은 작전마다 2개! 난이도 ${DIFF[S.diff].name} · 제한 시간 ${S.minutes}분 (스토리 중엔 시간이 멈춰요)`
     : S.mode === 'solo'
     ? `${S.minutes}분 동안 맞힌 점수를 모아요. 점수가 가장 높은 사람이 1등!`
     : `팀 체력 ${TEAM_HP}. 상대팀 아무나 맞히면 상대팀 체력이 깎여요. 먼저 0이 되거나 ${S.minutes}분 뒤 체력이 적은 팀이 져요. 같은 팀은 쏘지 않기!`;
   const ps = Object.entries(S.players);
-  const key = JSON.stringify([ps.map(([id, p]) => [id, p.name, p.team, p.ready]), S.mode]);
+  const key = JSON.stringify([ps.map(([id, p]) => [id, p.name, p.team, p.ready]), S.mode === 'team']);
   if (key !== renderLobby.key) { // 바뀔 때만 다시 그려서 등장 애니메이션이 반복되지 않게
     renderLobby.key = key;
     $('#pcount').textContent = `참가자 ${ps.length}/${MAX}명`;
@@ -721,6 +895,7 @@ function renderLobby() {
       <span>${S.mode === 'team' ? `<span class="badge t${p.team}">${p.team}팀</span> ` : ''}${p.ready ? '✅' : '⏳'}</span></li>`).join('');
   }
   $('#teamTip').textContent = S.mode === 'team' && isHost ? '이름을 누르면 팀이 바뀌어요' : '';
+  $('#aiState').classList.toggle('hide', dgm);
   $('#aiState').textContent = S.players[me]?.ready ? '조준 AI 준비 완료 ✅' : '조준 AI 준비 중… (⏳가 ✅로 바뀌면 준비 끝)';
   $('#btnStart').classList.toggle('hide', !isHost);
   $('#waitTxt').classList.toggle('hide', isHost);
@@ -737,13 +912,19 @@ function renderHUD() {
   $('#bars').classList.toggle('hide', !team);
   $('#mission').classList.toggle('hide', !dg);
   if (dg) {
-    const st = STAGES[dg.stage], boss = dg.mons.find(m => m.k === 'boss');
-    $('#mTxt').textContent = st.boss ? `${st.name} · 용암 마왕 처치!` : `${st.name} · 처치 ${dg.kills} / ${dg.goal}`;
+    const st = STAGES[dg.stage], boss = dg.mons.find(m => KINDS[m.k].boss), now = Date.now();
+    $('#mTxt').textContent = dg.part === 'boss' ? `${st.name} · ${KINDS[st.boss].name} 처치!` : `${st.name} · 처치 ${dg.kills} / ${dg.goal}`;
     $('#dBar').style.width = (dg.hp / D_HP) * 100 + '%';
-    $('#dHp').textContent = `팀 체력 ${dg.hp}`;
+    $('#dHp').textContent = `팀 체력 ${dg.hp}${dg.shield > 0 ? ' · 🛡️ 방어막' : ''} · 난이도 ${DIFF[dg.level].name}`;
     $('#bossBox').classList.toggle('hide', !boss);
-    if (boss) $('#bossBar').style.width = (boss.hp / boss.max) * 100 + '%';
-    $('#mine').innerHTML = `<b${bump}>${my.score}</b>점<br>처치 ${my.kills || 0}`;
+    if (boss) {
+      const armor = boss.armor > 0;
+      $('#bossName').textContent = `☠️ ${KINDS[boss.k].name}${armor ? ' · 장갑' : boss.p2 ? ' · 폭주' : ''}`;
+      $('#bossBar').style.width = (armor ? boss.armor / boss.armorMax : boss.hp / boss.max) * 100 + '%';
+      $('#bossBar').style.background = armor ? '#cbd5e1' : boss.p2 ? '#c026d3' : '#ff7a1a';
+    }
+    const buffs = (now < powerUntil ? ` 💥${Math.ceil((powerUntil - now) / 1000)}` : '') + (now < magUntil ? ` 🔫${Math.ceil((magUntil - now) / 1000)}` : '');
+    $('#mine').innerHTML = `<b${bump}>${my.score}</b>점<br>처치 ${my.kills || 0}${buffs}`;
   } else if (team) {
     for (const t of ['A', 'B']) {
       $('#bar' + t).style.width = (S.teamHP[t] / TEAM_HP) * 100 + '%';
@@ -775,8 +956,9 @@ function renderResult() {
   } else if (dgm) {
     won = S.winner === 'clear';
     const used = S.minutes * 60 - S.left;
-    $('#resTitle').textContent = { clear: '🏆 던전 클리어!', wipe: '💀 전멸…', timeout: '⏰ 시간 초과' }[S.winner];
-    $('#resSub').textContent = won ? `걸린 시간 ${Math.floor(used / 60)}분 ${used % 60}초 — 모두 수고했어요!` : `${STAGES[S.dg.stage].name}까지 갔어요. 다시 도전!`;
+    $('#resTitle').textContent = { clear: '🏆 작전 완료!', wipe: '💀 작전 실패', timeout: '⏰ 시간 초과' }[S.winner];
+    $('#resSub').textContent = won ? `난이도 ${DIFF[S.dg.level].name} · 걸린 시간 ${Math.floor(used / 60)}분 ${used % 60}초 — 블랙게이트 2기, 임무 완수!`
+      : S.winner === 'wipe' ? `블랙게이트 2기, 연락 두절. ${STAGES[S.dg.stage].name}에서 신호가 끊겼다.` : `균열이 끝내 닫히지 않았다… (${STAGES[S.dg.stage].name})`;
     $('#resList').innerHTML = ranking().map((e, i) => row(e, i === 0 && e[1].score > 0 ? '⭐' : `${i + 1}`, i)).join('');
   } else {
     won = S.winner === my?.team;
@@ -810,7 +992,8 @@ $('#modeBtns').onclick = e => {
   const m = e.target.dataset.mode;
   if (!isHost || !m) return;
   S.mode = m;
-  if (m === 'dungeon' && S.minutes < 5) { S.minutes = 5; S.left = 300; } // 던전은 3분이면 빠듯해서 5분부터
+  const times = m === 'dungeon' ? [10, 15, 20] : [3, 5, 7, 10];
+  if (!times.includes(S.minutes)) { S.minutes = m === 'dungeon' ? 15 : 3; S.left = S.minutes * 60; } // 던전은 작전이 5개라 10분부터
   broadcast();
 };
 $('#timeBtns').onclick = e => { const n = +e.target.dataset.min; if (isHost && n) { S.minutes = n; S.left = n * 60; broadcast(); } };
@@ -819,6 +1002,8 @@ $('#plist').onclick = e => {
   if (!isHost || S.mode !== 'team' || !S.players[id]) return;
   S.players[id].team = S.players[id].team === 'A' ? 'B' : 'A'; broadcast();
 };
+$('#diffBtns').onclick = e => { const d = e.target.dataset.diff; if (isHost && d) { S.diff = d; broadcast(); } };
+$('#stNext').onclick = () => isHost && advStory();
 $('#btnStart').onclick = () => startGame();
 $('#snd').onclick = toggleSound;
 paintSnd();
