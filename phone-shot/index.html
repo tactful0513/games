@@ -179,6 +179,7 @@ body.dg #feed{top:calc(max(10px,env(safe-area-inset-top)) + 150px)}
 .orb.acid{background:radial-gradient(circle at 40% 40%,#fef08a,#a3e635 45%,#4d7c0f00 72%);box-shadow:0 0 20px #a3e635}
 .orb.fireball{background:radial-gradient(circle at 40% 40%,#fff7ed,#fb923c 40%,#dc262600 72%);box-shadow:0 0 26px #f97316}
 #btnNade{display:none;position:absolute;right:max(32px,env(safe-area-inset-right));bottom:calc(max(24px,env(safe-area-inset-bottom)) + 132px);width:84px;height:84px;border-radius:50%;font-size:18px;padding:0;background:#1b2740d9;border:1px solid #fff3}
+#net{position:fixed;left:16px;right:16px;top:calc(max(12px,env(safe-area-inset-top)) + 56px);z-index:60;margin:auto;max-width:420px;background:#7c2d12;border:1px solid #fdba74;border-radius:12px;padding:10px 14px;text-align:center;font-weight:700;font-size:15px;pointer-events:none}
 body.dg #btnNade{display:block}
 body.story #snd{display:none}
 #flash.heal{box-shadow:inset 0 0 120px 40px #22c55e;animation:fl .6s}
@@ -214,6 +215,7 @@ body.story #snd{display:none}
   <p class="warn">⚠️ 주변 가구·계단·모서리를 조심하세요. 뛰지 말고 걸으면서 하고, 친구 얼굴 가까이 폰을 들이대지 마세요. 카메라 영상은 내 폰 안에서만 쓰이고 어디에도 저장·전송되지 않아요.</p>
 </section>
 
+<div id="net" class="hide" role="status"></div>
 <section id="lobby" class="screen hide">
   <h2>대기실</h2>
   <div class="card">
@@ -513,7 +515,7 @@ function throwNade() {
     const ids = blastIds(S.dg.mons, view);
     sfx.boom(); flash('boom'); retrig(document.body, 'shake'); navigator.vibrate?.(160); sparks(true);
     pop(ids.length ? `💣 ${ids.length}개 명중!` : '💣 빗나감', true);
-    isHost ? hostNade('host', ids) : hostConn.send({ t: 'nade', ids });
+    isHost ? hostNade('host', ids) : hostConn?.open && hostConn.send({ t: 'nade', ids });
   }, 900);
 }
 
@@ -564,14 +566,14 @@ function fire() {
   if (S.mode === 'dungeon') {
     const t = aimMon;
     if (!t) { combo = 0; paintCombo(); return; }
-    if (t.k === 'item') { sfx.pick(); pop('획득!', true); isHost ? hostPick('host', t.id) : hostConn.send({ t: 'pick', id: t.id }); return; }
+    if (t.k === 'item') { sfx.pick(); pop('획득!', true); isHost ? hostPick('host', t.id) : hostConn?.open && hostConn.send({ t: 'pick', id: t.id }); return; }
     const dmg = (t.crit ? 2 : 1) * (Date.now() < powerUntil ? 2 : 1);
     combo++; paintCombo(); (t.crit ? sfx.head : sfx.hit)(combo);
     navigator.vibrate?.(t.crit ? [40, 30, 80] : 40);
     retrig($('#hm'), t.crit ? 'on head' : 'on'); if (!t.crit) $('#hm').classList.remove('head');
     const el = monEls.get(t.id)?.box; if (el) { el.classList.add('hurt'); setTimeout(() => el.classList.remove('hurt'), 110); }
     sparks(t.crit); if (!k2 || combo % 3 === 1) pop(t.crit ? `약점! −${dmg}` : `명중 −${dmg}`, t.crit);
-    isHost ? hostMonHit('host', t.id, dmg, t.crit) : hostConn.send({ t: 'mhit', id: t.id, dmg, crit: t.crit });
+    isHost ? hostMonHit('host', t.id, dmg, t.crit) : hostConn?.open && hostConn.send({ t: 'mhit', id: t.id, dmg, crit: t.crit });
     return;
   }
   const part = aimPart; // ponytail: 최근 판정(66ms 이내)을 쓴다 — 더 정확해야 하면 발사 순간 다시 검사
@@ -584,7 +586,7 @@ function fire() {
   retrig($('#hm'), head ? 'on head' : 'on'); if (!head) $('#hm').classList.remove('head');
   if (head) flash('gold');
   sparks(head); pop(`${PART[part]} +${POINTS[part]}`, head);
-  isHost ? hostHit('host', part) : hostConn.send({ t: 'hit', part });
+  isHost ? hostHit('host', part) : hostConn?.open && hostConn.send({ t: 'hit', part });
 }
 if (location.hash === '#test') { // 자동 점검용
   window.testFire = p => { aimPart = p; fire(); };
@@ -642,32 +644,64 @@ function hostRoom() {
   if (aiReady) S.players.host.ready = true;
   openHostPeer();
   setInterval(tick, 1000);
+  setInterval(() => Object.values(conns).forEach(c => c.open && c.send({ t: 'hb' })), 2000); // 살아 있다는 신호
   setInterval(simTick, 200); // 던전 몬스터 움직임 (초당 5번)
 }
 function openHostPeer() {
   const code = Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random() * 32 | 0]).join('');
-  peer = new Peer(PREFIX + code);
-  peer.on('open', () => { S.code = code; broadcast(); });
-  peer.on('error', e => {
-    if (e.type === 'unavailable-id') { peer.destroy(); openHostPeer(); }
-    else if (!S.code) alert('연결 서버에 접속하지 못했어요. 인터넷을 확인해 주세요. (' + e.type + ')');
+  const p = peer = new Peer(PREFIX + code);
+  p.on('open', () => { S.code = code; netMsg(''); broadcast(); });
+  // 카톡 등 다른 앱에 다녀오거나 통신망이 바뀌면 서버 연결이 끊겨 '없는 방'이 됨 → 같은 코드로 다시 등록
+  p.on('disconnected', () => { if (S.code) { netMsg('방을 다시 연결하는 중…'); setTimeout(reopenRoom, 1000); } });
+  p.on('error', e => {
+    if (S.code) return; // 이미 연 방은 disconnected 쪽에서 되살림
+    p.destroy();
+    if (e.type === 'unavailable-id') return openHostPeer();
+    netMsg('연결 서버에 접속하지 못했어요. 다시 시도하는 중…'); setTimeout(openHostPeer, 3000);
   });
-  peer.on('connection', c => {
+  p.on('connection', c => {
     c.on('data', m => onHostMsg(c, m));
-    c.on('close', () => { delete conns[c.peer]; if (S.players[c.peer]) { delete S.players[c.peer]; broadcast(); } });
+    c.on('close', () => {
+      if (conns[c.pid] !== c) return; // 이미 새 연결로 다시 들어온 친구
+      delete conns[c.pid];
+      setTimeout(() => { if (!conns[c.pid] && S.players[c.pid]) { delete S.players[c.pid]; broadcast(); } }, 30000); // 30초 안에 돌아오면 점수 유지
+    });
   });
 }
+function reopenRoom() {
+  if (!peer?.disconnected || peer.destroyed) return;
+  peer.reconnect(); setTimeout(reopenRoom, 4000); // 될 때까지 반복
+}
+let hiddenAt = 0;
+const keepAwake = () => navigator.wakeLock?.request('screen').catch(() => {});
+function wakeUp() { // 화면으로 돌아왔을 때: 겉으로만 살아 있는 연결일 수 있어 새로 맺음
+  if (document.hidden) { hiddenAt = Date.now(); return; }
+  if (S) keepAwake();
+  if (!isHost || !S?.code || !peer || peer.destroyed) return;
+  if (peer.disconnected) reopenRoom(); else if (hiddenAt && Date.now() - hiddenAt > 3000) peer.disconnect();
+  hiddenAt = 0;
+}
+document.addEventListener('visibilitychange', wakeUp);
+addEventListener('online', () => { if (isHost && peer && !peer.destroyed && S?.code) peer.disconnected ? reopenRoom() : peer.disconnect(); });
+function netMsg(t) { $('#net').textContent = t; $('#net').classList.toggle('hide', !t); }
 function onHostMsg(c, m) {
   if (m.t === 'join') {
+    const pid = String(m.pid || '');
+    if (!/^p[a-z0-9]{6,20}$/.test(pid)) return reject(c, '게임이 업데이트됐어요. 페이지를 새로고침해 주세요.');
+    if (S.players[pid]) { // 끊겼다가 돌아온 친구: 게임 중이어도 이어서
+      const old = conns[pid]; c.pid = pid; conns[pid] = c;
+      if (old && old !== c) old.close();
+      return broadcast();
+    }
     if (S.phase !== 'lobby' && S.phase !== 'end') return reject(c, '게임이 진행 중이에요. 끝나면 다시 들어와 주세요.');
     if (Object.keys(S.players).length >= MAX) return reject(c, '방이 꽉 찼어요. (최대 6명)');
-    conns[c.peer] = c; addPlayer(c.peer, String(m.name || '')); broadcast();
-  } else if (!S.players[c.peer]) return;
-  else if (m.t === 'ready') { S.players[c.peer].ready = true; broadcast(); }
-  else if (m.t === 'hit' && POINTS[m.part]) hostHit(c.peer, m.part);
-  else if (m.t === 'mhit') hostMonHit(c.peer, m.id, Math.max(1, Math.min(4, m.dmg | 0)), !!m.crit);
-  else if (m.t === 'nade' && Array.isArray(m.ids)) hostNade(c.peer, m.ids.slice(0, 30));
-  else if (m.t === 'pick') hostPick(c.peer, m.id);
+    c.pid = pid; conns[pid] = c; addPlayer(pid, String(m.name || '')); broadcast();
+  } else if (!S.players[c.pid]) return;
+  else if (m.t === 'ready') { S.players[c.pid].ready = true; broadcast(); }
+  else if (m.t === 'hit' && POINTS[m.part]) hostHit(c.pid, m.part);
+  else if (m.t === 'mhit') hostMonHit(c.pid, m.id, Math.max(1, Math.min(4, m.dmg | 0)), !!m.crit);
+  else if (m.t === 'nade' && Array.isArray(m.ids)) hostNade(c.pid, m.ids.slice(0, 30));
+  else if (m.t === 'pick') hostPick(c.pid, m.id);
 }
 function reject(c, msg) { c.send({ t: 'no', msg }); setTimeout(() => c.close(), 500); }
 function hostHit(id, part) {
@@ -769,20 +803,39 @@ function broadcast() {
 /* ---------- 참가자 ---------- */
 function joinRoom(code) {
   isHost = false;
-  const fail = msg => { if (leaving) return; leaving = true; alert(msg); location.href = location.pathname; };
-  const timer = setTimeout(() => fail('방을 찾을 수 없어요. 코드를 확인해 주세요.'), 12000);
-  peer = new Peer();
-  peer.on('open', id => {
-    me = id;
-    hostConn = peer.connect(PREFIX + code, { reliable: true });
-    hostConn.on('open', () => { clearTimeout(timer); hostConn.send({ t: 'join', name: myName() }); sendReady(); });
-    hostConn.on('data', m => {
-      if (m.t === 'state') { S = m.S; render(); }
-      if (m.t === 'no') fail(m.msg);
+  let id = sessionStorage.getItem('phoneshot-pid'); // 새로고침해도 같은 사람으로 인식
+  if (!id) sessionStorage.setItem('phoneshot-pid', id = 'p' + Math.random().toString(36).slice(2, 12).padEnd(8, '0'));
+  me = id;
+  let joined = false, found = false, deadline = Date.now() + 45000, lastMsg = 0, tryNo = 0;
+  const fail = msg => { if (leaving) return; leaving = true; alert(msg); location.href = location.pathname + '?room=' + code; };
+  function attempt() {
+    if (leaving) return;
+    if (Date.now() > deadline) return fail(joined ? '방장과 연결이 끊겼어요. 방장 화면이 켜져 있는지 확인하고 다시 들어와 주세요.'
+      : found ? '방은 찾았는데 통신망이 막혀 연결하지 못했어요. 모두 같은 와이파이에 접속하거나, 한 명이 켠 핫스팟에 다 같이 붙은 뒤 다시 참가해 주세요.'
+      : '방을 찾을 수 없어요. 방장이 폰샷 화면을 켜 두었는지, 코드가 맞는지 확인해 주세요.');
+    const n = ++tryNo; let over = false, unavailable = false, dialed = false;
+    netMsg(joined ? '방장과 다시 연결하는 중…' : '방에 접속하는 중…');
+    const p = peer = new Peer();
+    const retry = () => { if (over || n !== tryNo) return; over = true; clearTimeout(timer); clearInterval(watch); if (dialed && !unavailable) found = true; p.destroy(); setTimeout(attempt, 1500); };
+    const timer = setTimeout(retry, 12000);
+    const watch = setInterval(() => { if (lastMsg && Date.now() - lastMsg > 9000) lost(); }, 1000); // 방장 신호가 9초 없으면 끊긴 것
+    const lost = () => { if (over) return; lastMsg = 0; deadline = Date.now() + 90000; netMsg('방장과 다시 연결하는 중…'); retry(); };
+    lastMsg = 0;
+    p.on('error', e => { if (e.type === 'peer-unavailable') unavailable = true; if (!lastMsg) retry(); });
+    p.on('open', () => {
+      dialed = true;
+      const c = hostConn = p.connect(PREFIX + code, { reliable: true });
+      c.on('open', () => { clearTimeout(timer); lastMsg = Date.now(); c.send({ t: 'join', name: myName(), pid: me }); sendReady(); });
+      c.on('data', m => {
+        if (over) return;
+        lastMsg = Date.now();
+        if (m.t === 'state') { joined = true; netMsg(''); S = m.S; render(); }
+        if (m.t === 'no') fail(m.msg);
+      });
+      c.on('close', () => { if (!leaving) lost(); });
     });
-    hostConn.on('close', () => fail('방장과 연결이 끊겼어요.'));
-  });
-  peer.on('error', e => fail(e.type === 'peer-unavailable' ? '방을 찾을 수 없어요. 코드를 확인해 주세요.' : '연결 오류가 났어요. (' + e.type + ')'));
+  }
+  attempt();
 }
 
 /* ---------- 화면 그리기 ---------- */
@@ -798,7 +851,7 @@ function render() {
   if (changed && ph === 'count') {
     ammo = MAG; reloading = false; combo = 0; prevStage = null; prevPart = null; lastGift = S.gift?.n ?? 0; lastRadio = S.dg?.radio.n ?? 0;
     weapon = 'rev'; k2Ammo = 0; powerUntil = 0; magUntil = 0; nades = 2; firing = false; setGun(); paintNade(); prevLeader = null; prevScore = 0; prevMyHP = TEAM_HP; prevLeft = null;
-    paintCombo(); document.querySelectorAll('.conf').forEach(c => c.remove()); navigator.wakeLock?.request('screen').catch(() => {});
+    paintCombo(); document.querySelectorAll('.conf').forEach(c => c.remove()); keepAwake();
   }
   if (changed && ph === 'play') {
     sfx.go(); banner(S.mode === 'dungeon' ? STAGES[S.dg.stage].name.split(' · ')[1] + ' 진입' : '시작!'); bgm.start();
@@ -986,12 +1039,12 @@ function checkName() {
   if (!myName()) { alert('이름을 먼저 입력해 주세요.'); $('#name').focus(); return false; }
   localStorage.setItem('phoneshot-name', myName()); return true;
 }
-$('#btnCreate').onclick = async () => { if (!checkName()) return; $('#btnCreate').disabled = true; await prepare(); hostRoom(); };
+$('#btnCreate').onclick = async () => { if (!checkName()) return; $('#btnCreate').disabled = true; await prepare(); hostRoom(); keepAwake(); };
 $('#btnJoin').onclick = async () => {
   const code = $('#roomIn').value.trim().toUpperCase();
   if (!checkName()) return;
   if (code.length !== 4) return alert('방 코드 4자리를 입력해 주세요.');
-  $('#btnJoin').disabled = true; await prepare(); joinRoom(code);
+  $('#btnJoin').disabled = true; await prepare(); joinRoom(code); keepAwake();
 };
 $('#modeBtns').onclick = e => {
   const m = e.target.dataset.mode;
