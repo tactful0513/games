@@ -289,6 +289,7 @@ import { PoseLandmarker, FilesetResolver } from 'https://cdn.jsdelivr.net/npm/@m
 import { classifyHit, POINTS } from './hit.js';
 import { KINDS, STAGES, DIFF, ITEMS, D_HP, viewDir, project, hitTest, blastIds, newDungeon, stepWorld, damage, pickup, nextStage, wrap } from './dungeon.js';
 import { STORY, ORDER, lineSec } from './story.js';
+import { hostRelay, joinRelay } from './relay.js';
 
 const WASM = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm';
 const MODEL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
@@ -302,7 +303,7 @@ const show = id => { document.querySelectorAll('.screen').forEach(s => s.classLi
 const retrig = (el, cls) => { el.classList.remove(...cls.split(' ')); void el.offsetWidth; el.classList.add(...cls.split(' ')); };
 const cam = $('#cam');
 
-let S = null, playEnd = 0, me = null, isHost = false, peer = null, hostConn = null, leaving = false;
+let S = null, playEnd = 0, me = null, isHost = false, peer = null, hostConn = null, leaving = false, relay = null;
 const conns = {};
 let landmarker = null, aiReady = false, aimPart = null, lastDet = 0, detGap = 66;
 let ammo = MAG, reloading = false, lastShot = 0, combo = 0;
@@ -650,7 +651,10 @@ function hostRoom() {
 function openHostPeer() {
   const code = Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random() * 32 | 0]).join('');
   const p = peer = new Peer(PREFIX + code);
-  p.on('open', () => { S.code = code; netMsg(''); broadcast(); });
+  p.on('open', () => {
+    if (!S.code) hostRelay(code, accept).then(r => relay = r).catch(() => {}); // 직접 연결이 막힌 친구를 위한 예비 통로
+    S.code = code; netMsg(''); broadcast();
+  });
   // 카톡 등 다른 앱에 다녀오거나 통신망이 바뀌면 서버 연결이 끊겨 '없는 방'이 됨 → 같은 코드로 다시 등록
   p.on('disconnected', () => { if (S.code) { netMsg('방을 다시 연결하는 중…'); setTimeout(reopenRoom, 1000); } });
   p.on('error', e => {
@@ -659,13 +663,14 @@ function openHostPeer() {
     if (e.type === 'unavailable-id') return openHostPeer();
     netMsg('연결 서버에 접속하지 못했어요. 다시 시도하는 중…'); setTimeout(openHostPeer, 3000);
   });
-  p.on('connection', c => {
-    c.on('data', m => onHostMsg(c, m));
-    c.on('close', () => {
-      if (conns[c.pid] !== c) return; // 이미 새 연결로 다시 들어온 친구
-      delete conns[c.pid];
-      setTimeout(() => { if (!conns[c.pid] && S.players[c.pid]) { delete S.players[c.pid]; broadcast(); } }, 30000); // 30초 안에 돌아오면 점수 유지
-    });
+  p.on('connection', accept);
+}
+function accept(c) { // 직접 연결이든 중계 연결이든 똑같이 처리
+  c.on('data', m => onHostMsg(c, m));
+  c.on('close', () => {
+    if (conns[c.pid] !== c) return; // 이미 새 연결로 다시 들어온 친구
+    delete conns[c.pid];
+    setTimeout(() => { if (!conns[c.pid] && S.players[c.pid]) { delete S.players[c.pid]; broadcast(); } }, 30000); // 30초 안에 돌아오면 점수 유지
   });
 }
 function reopenRoom() {
@@ -678,6 +683,7 @@ function wakeUp() { // 화면으로 돌아왔을 때: 겉으로만 살아 있는
   if (document.hidden) { hiddenAt = Date.now(); return; }
   if (S) keepAwake();
   if (!isHost || !S?.code || !peer || peer.destroyed) return;
+  if (hiddenAt && Date.now() - hiddenAt > 3000) relay?.refresh();
   if (peer.disconnected) reopenRoom(); else if (hiddenAt && Date.now() - hiddenAt > 3000) peer.disconnect();
   hiddenAt = 0;
 }
@@ -689,13 +695,13 @@ function onHostMsg(c, m) {
     const pid = String(m.pid || '');
     if (!/^p[a-z0-9]{6,20}$/.test(pid)) return reject(c, '게임이 업데이트됐어요. 페이지를 새로고침해 주세요.');
     if (S.players[pid]) { // 끊겼다가 돌아온 친구: 게임 중이어도 이어서
-      const old = conns[pid]; c.pid = pid; conns[pid] = c;
+      const old = conns[pid]; c.pid = pid; conns[pid] = c; S.players[pid].relay = !!c.relay;
       if (old && old !== c) old.close();
       return broadcast();
     }
     if (S.phase !== 'lobby' && S.phase !== 'end') return reject(c, '게임이 진행 중이에요. 끝나면 다시 들어와 주세요.');
     if (Object.keys(S.players).length >= MAX) return reject(c, '방이 꽉 찼어요. (최대 6명)');
-    c.pid = pid; conns[pid] = c; addPlayer(pid, String(m.name || '')); broadcast();
+    c.pid = pid; conns[pid] = c; addPlayer(pid, String(m.name || '')); S.players[pid].relay = !!c.relay; broadcast();
   } else if (!S.players[c.pid]) return;
   else if (m.t === 'ready') { S.players[c.pid].ready = true; broadcast(); }
   else if (m.t === 'hit' && POINTS[m.part]) hostHit(c.pid, m.part);
@@ -806,34 +812,36 @@ function joinRoom(code) {
   let id = sessionStorage.getItem('phoneshot-pid'); // 새로고침해도 같은 사람으로 인식
   if (!id) sessionStorage.setItem('phoneshot-pid', id = 'p' + Math.random().toString(36).slice(2, 12).padEnd(8, '0'));
   me = id;
-  let joined = false, found = false, deadline = Date.now() + 45000, lastMsg = 0, tryNo = 0;
+  let joined = false, found = false, deadline = Date.now() + 60000, lastMsg = 0, tryNo = 0, useRelay = false;
   const fail = msg => { if (leaving) return; leaving = true; alert(msg); location.href = location.pathname + '?room=' + code; };
   function attempt() {
     if (leaving) return;
     if (Date.now() > deadline) return fail(joined ? '방장과 연결이 끊겼어요. 방장 화면이 켜져 있는지 확인하고 다시 들어와 주세요.'
-      : found ? '방은 찾았는데 통신망이 막혀 연결하지 못했어요. 모두 같은 와이파이에 접속하거나, 한 명이 켠 핫스팟에 다 같이 붙은 뒤 다시 참가해 주세요.'
+      : found ? '방은 찾았는데 직접 연결과 중계 연결이 모두 막혔어요. 모두 같은 와이파이에 접속하거나, 한 명이 켠 핫스팟에 다 같이 붙은 뒤 다시 참가해 주세요.'
       : '방을 찾을 수 없어요. 방장이 폰샷 화면을 켜 두었는지, 코드가 맞는지 확인해 주세요.');
-    const n = ++tryNo; let over = false, unavailable = false, dialed = false;
-    netMsg(joined ? '방장과 다시 연결하는 중…' : '방에 접속하는 중…');
-    const p = peer = new Peer();
-    const retry = () => { if (over || n !== tryNo) return; over = true; clearTimeout(timer); clearInterval(watch); if (dialed && !unavailable) found = true; p.destroy(); setTimeout(attempt, 1500); };
-    const timer = setTimeout(retry, 12000);
+    const n = ++tryNo; let over = false, unavailable = false, dialed = false, worked = false;
+    const viaRelay = useRelay;
+    netMsg((joined ? '방장과 다시 연결하는 중…' : '방에 접속하는 중…') + (viaRelay ? ' (중계 서버)' : ''));
+    const p = peer = viaRelay ? null : new Peer();
+    const retry = () => { if (over || n !== tryNo) return; over = true; clearTimeout(timer); clearInterval(watch); if (dialed && !unavailable) found = true; p ? p.destroy() : hostConn.close(); useRelay = worked ? viaRelay : !viaRelay; setTimeout(attempt, 1000); }; // 직접 ↔ 중계 번갈아, 한 번 됐던 길은 먼저 다시
+    const timer = setTimeout(retry, viaRelay ? 20000 : 7000);
     const watch = setInterval(() => { if (lastMsg && Date.now() - lastMsg > 9000) lost(); }, 1000); // 방장 신호가 9초 없으면 끊긴 것
     const lost = () => { if (over) return; lastMsg = 0; deadline = Date.now() + 90000; netMsg('방장과 다시 연결하는 중…'); retry(); };
     lastMsg = 0;
+    if (viaRelay) return wire(joinRelay(code));
     p.on('error', e => { if (e.type === 'peer-unavailable') unavailable = true; if (!lastMsg) retry(); });
-    p.on('open', () => {
-      dialed = true;
-      const c = hostConn = p.connect(PREFIX + code, { reliable: true });
-      c.on('open', () => { clearTimeout(timer); lastMsg = Date.now(); c.send({ t: 'join', name: myName(), pid: me }); sendReady(); });
+    p.on('open', () => { dialed = true; wire(p.connect(PREFIX + code, { reliable: true })); });
+    function wire(c) {
+      hostConn = c;
+      c.on('open', () => { clearTimeout(timer); worked = true; lastMsg = Date.now(); c.send({ t: 'join', name: myName(), pid: me }); sendReady(); });
       c.on('data', m => {
         if (over) return;
         lastMsg = Date.now();
         if (m.t === 'state') { joined = true; netMsg(''); S = m.S; render(); }
         if (m.t === 'no') fail(m.msg);
       });
-      c.on('close', () => { if (!leaving) lost(); });
-    });
+      c.on('close', () => { if (!leaving && hostConn === c) worked ? lost() : retry(); });
+    }
   }
   attempt();
 }
@@ -950,7 +958,7 @@ function renderLobby() {
     $('#pcount').textContent = `참가자 ${ps.length}/${MAX}명`;
     $('#plist').innerHTML = ps.map(([id, p]) => `<li data-id="${esc(id)}" class="${id === me ? 'me' : ''}">${avatar(p)}
       <span class="grow">${id === 'host' ? '👑 ' : ''}${esc(p.name)}${id === me ? ' (나)' : ''}</span>
-      <span>${S.mode === 'team' ? `<span class="badge t${p.team}">${p.team}팀</span> ` : ''}${p.ready ? '✅' : '⏳'}</span></li>`).join('');
+      <span>${p.relay ? '<small>📡 중계</small> ' : ''}${S.mode === 'team' ? `<span class="badge t${p.team}">${p.team}팀</span> ` : ''}${p.ready ? '✅' : '⏳'}</span></li>`).join('');
   }
   $('#teamTip').textContent = S.mode === 'team' && isHost ? '이름을 누르면 팀이 바뀌어요' : '';
   $('#aiState').classList.toggle('hide', dgm);
