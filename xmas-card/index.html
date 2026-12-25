@@ -59,21 +59,16 @@ button:active{transform:scale(.98)}
 #env small{display:block;margin-top:6px;font-size:15px;color:#ffe2a0;text-shadow:0 1px 6px #000}
 @keyframes float{50%{transform:translateY(-10px)}}
 /* 카드 쓰기 */
-#maker{background:#0b1430a6}
-#maker form{display:grid;gap:14px}
-#maker h1{font:700 28px/1.35 "Nanum Myeongjo","Batang",serif}
-#maker label{display:grid;gap:6px;font-size:15px;font-weight:700}
-#maker input,#maker textarea{width:100%;padding:13px;border-radius:10px;border:1px solid #d9c8a6;background:#fffaf0;color:#3a2417;font-size:16px;line-height:1.6;font-family:inherit;resize:none}
-#maker textarea{height:148px}
-#maker .credit,#letter .credit{font-size:12px;line-height:1.5;color:#c9d3f5}.credit a{color:inherit}
-#note{font-size:14px;line-height:1.5;color:#e6ecff}
+#send{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:14px;border-radius:14px;background:#0b1430cc;border:1px solid #ffd98a88;font-weight:700;font-size:16px}#send div{display:flex;gap:8px}#send input{flex:1;min-width:0;padding:13px;border-radius:10px;border:1px solid #d9c8a6;background:#fffaf0;color:#3a2417;font-size:16px;font-family:inherit}#send .big{width:auto;margin:0;padding:0 20px;white-space:nowrap}
+#note{font-size:15px;min-height:1.5em;color:#ffe9bd}
+#letter .credit{font-size:12px;line-height:1.5;color:#c9d3f5}.credit a{color:inherit}
 /* 편지 */
-#letter{background:#0b143080}
+#letter{background:#0b143080;padding-top:calc(70px + env(safe-area-inset-top))}
 #sheet{background:linear-gradient(170deg,#fffaf0,#f6e8cd);color:#3a2417;border-radius:6px;padding:30px 26px;box-shadow:0 24px 70px #000b;font-family:"Nanum Myeongjo","AppleMyungjo","Batang",serif;animation:rise .9s cubic-bezier(.2,.9,.3,1)}
 #sheet h2{font-size:21px;overflow-wrap:anywhere}
-#sheet #msg{margin:18px 0;font-size:18px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere;min-height:120px}
+#sheet #msg{margin:18px 0;font-size:18px;line-height:1.9;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;min-height:120px}
 #sheet #from{text-align:right;font-size:19px;font-weight:700;overflow-wrap:anywhere}
-#btns{display:grid;gap:10px;margin-top:16px}
+#btns{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:16px}
 #sheet.zoom{animation:near .45s ease-out}@keyframes near{from{transform:scale(1.06);opacity:.3}}
 @keyframes rise{from{transform:translateY(60vh) rotate(-4deg);opacity:0}}
 @media (prefers-reduced-motion:reduce){#hand i,#hand b,#env,#sheet,#sheet.zoom,#pop.on,#flash.on{animation:none}}
@@ -97,45 +92,35 @@ button:active{transform:scale(.98)}
   <p>크리스마스 카드가 도착했어요</p><small id="loading">눈을 모으는 중…</small></button>
 </section>
 
-<section id="maker" class="panel hide">
-  <form>
-    <h1>3D 크리스마스 카드를<br>보내 보세요</h1>
-    <label>받는 사람<input id="fTo" maxlength="12" placeholder="예: 사랑하는 엄마" required></label>
-    <label>편지<textarea id="fMsg" maxlength="200" placeholder="전하고 싶은 말을 적어 주세요 (200자까지)" required></textarea></label>
-    <label>보내는 사람<input id="fFrom" maxlength="12" placeholder="예: 막내딸" required></label>
-    <button class="big" type="submit">카드 보내기</button>
-    <button class="big sub" type="button" id="preview">미리 보기</button>
-    <p id="note">편지 내용은 카드 링크 안에만 담겨요. 링크를 가진 사람은 누구나 읽을 수 있으니 비밀번호 같은 정보는 적지 마세요.</p>
-    <p class="credit">음악: Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>), <a href="https://creativecommons.org/licenses/by/4.0/deed.ko" target="_blank" rel="noopener">CC BY 4.0</a>, 일부 편집</p>
-  </form>
-</section>
-
 <section id="letter" class="panel hide">
   <div><div id="sheet"><h2></h2><div id="msg"></div><div id="from"></div></div>
   <div id="btns">
-    <button class="big" id="reply">나도 카드 보내기</button>
+    <form id="send"><label for="me">💌 내 이름으로 이 카드 보내기</label>
+      <div><input id="me" maxlength="12" placeholder="여기에 이름을 적어 주세요" autocomplete="off" enterkeyhint="send"><button class="big">보내기</button></div></form>
     <button class="big sub" id="again">처음부터 다시 보기</button>
+    <p id="note" role="status"></p>
     <p class="credit">음악: Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>), <a href="https://creativecommons.org/licenses/by/4.0/deed.ko" target="_blank" rel="noopener">CC BY 4.0</a>, 일부 편집</p>
   </div></div>
 </section>
 
 <script type="module">
 const $ = s => document.querySelector(s);
-const show = id => ['cover', 'maker', 'letter'].forEach(x => $('#' + x).classList.toggle('hide', x !== id));
+const show = id => ['cover', 'letter'].forEach(x => $('#' + x).classList.toggle('hide', x !== id));
 const wait = s => new Promise(r => setTimeout(r, s * 1000));
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* 저장이 막힌 브라우저 */ } } };
 
 /* ---------- 카드 내용: 주소의 # 뒤에만 담음 (서버로 전송되지 않음) ---------- */
 const clip = (v, n) => String(v ?? '').trim().slice(0, n);
 const clean = o => ({ to: clip(o.to, 12), msg: clip(o.msg, 200), from: clip(o.from, 12) });
-const enc = c => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify([c.to, c.msg, c.from])))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 function dec(h) {
   try {
     const [to, msg, from] = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(h.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))));
     const c = clean({ to, msg, from }); return c.msg ? c : null;
   } catch { return null; }
 }
-let card = dec(location.hash.slice(1)), previewing = false;
+// 편지는 모두 같고, 보내는 사람 이름만 주소의 # 뒤에 담김 (서버로 전송되지 않음). 예전 개인 카드 링크도 계속 열림
+const named = (() => { try { return clip(decodeURIComponent(location.hash.slice(1)), 12); } catch { return ''; } })();
+const card = dec(location.hash.slice(1)) || { to: '소중한 당신께', from: named || '바로교육연구소', msg: '메리 크리스마스!\n\n올 한 해도 정말 수고 많으셨어요. 힘들었던 일은 흰 눈 속에 묻어 두고, 오늘만큼은 따뜻하고 포근한 하루 보내세요.\n\n새해에는 웃을 일이 더 많아지고, 건강과 행복이 늘 함께하기를 바랍니다.' };
 
 /* ---------- 소리 ---------- */
 let AC = null, master = null, muted = store.get('xmas-mute') === '1';
@@ -354,7 +339,7 @@ function reset() {
   nightFog(); const w = world; w.street.visible = true; w.fly.visible = w.sq.visible = false; w.lvl.value = 0; w.top.visible = false; w.halo.material.opacity = 0; w.gg.material.opacity = 0;
   w.stops.forEach(s => { s.visible = true; s.scale.setScalar(1); }); w.friends.forEach(f => { f.scale.setScalar(.001); f.sh.visible = false; }); w.gift.scale.setScalar(.001); w.lid.position.set(0, 1.1, 0); w.lid.rotation.set(0, 0, 0);
   camId++; camSet({ x: 0, y: 1.9, z: 6, tx: 0, ty: 2.3, tz: -30, zoom: 0, roll: 0 });
-  w.paper.visible = false; w.beam.material.opacity = 0; fleeing = 0; paperSway = false; $('#sheet').classList.remove('zoom'); w.writePaper(card?.to);
+  w.paper.visible = false; w.beam.material.opacity = 0; fleeing = 0; paperSway = false; $('#sheet').classList.remove('zoom'); w.writePaper(card.to);
 }
 let base = null;
 const nightFog = () => { const f = world.scene.fog; f.near = 18; f.far = 95; f.color.setHex(0x14244f); };
@@ -449,7 +434,7 @@ let typing = null;
 function openLetter() {
   setAct('letter'); show('letter'); if (want !== 'letter') play('letter'); confetti(); const c = card;
   $('#sheet h2').textContent = c.to ? `To. ${c.to}` : ''; $('#from').textContent = c.from ? `From. ${c.from}` : '';
-  $('#reply').textContent = previewing ? '돌아가서 보내기' : '나도 카드 보내기';
+  $('#note').textContent = '';
   clearInterval(typing); const chars = [...c.msg]; let n = 0; $('#msg').textContent = '';
   typing = setInterval(() => { $('#msg').textContent = chars.slice(0, ++n).join(''); if (n >= chars.length) clearInterval(typing); }, 45);
 }
@@ -528,32 +513,17 @@ let opening = false;
 async function start() { if (opening) return; opening = true; audio(); const ok = await ready; opening = false; ok ? journey() : openLetter(); }
 $('#env').onclick = start;
 $('#again').onclick = start;
-const DRAFT = 'xmas-draft';
-function maker(to = '') {
-  runId++; taps = null; cap(''); hint(''); $('#count').textContent = ''; clearInterval(typing); if (world) reset(); play(''); setAct('maker'); show('maker'); previewing = false;
-  if (to) $('#fTo').value = to;
-}
-$('#reply').onclick = () => { if (previewing) return maker(); const to = card.from; history.replaceState(null, '', location.pathname); maker(to); };
-const formCard = () => clean({ to: $('#fTo').value, msg: $('#fMsg').value, from: $('#fFrom').value });
-const okForm = () => { const f = $('#maker form'); for (const i of f.querySelectorAll('[required]')) i.setCustomValidity(i.value.trim() ? '' : '내용을 적어 주세요.'); return f.reportValidity(); };
-$('#maker form').oninput = e => { e.target.setCustomValidity(''); store.set(DRAFT, JSON.stringify(formCard())); };
-$('#preview').onclick = () => { if (!okForm()) return; card = formCard(); previewing = true; start(); };
-$('#maker form').noValidate = true;
-$('#maker form').onsubmit = async e => {
-  e.preventDefault(); if (!okForm()) return;
-  const c = formCard(), url = location.origin + location.pathname + '#' + enc(c);
-  if (navigator.share) { try { await navigator.share({ title: '크리스마스 카드', text: `🎄 ${c.to}, 크리스마스 카드가 도착했어요!`, url }); return; } catch (x) { if (x.name === 'AbortError') return; } }
+$('#me').oninput = () => $('#me').setCustomValidity('');
+$('#send').onsubmit = async e => {
+  e.preventDefault(); const name = clip($('#me').value, 12);
+  if (!name) { $('#me').setCustomValidity('이름을 적어 주세요.'); $('#me').reportValidity(); return; }
+  const url = location.origin + location.pathname + '#' + encodeURIComponent(name);
+  if (navigator.share) { try { await navigator.share({ title: '크리스마스 카드', text: `🎄 ${name} 님이 크리스마스 카드를 보냈어요!`, url }); return; } catch (x) { if (x.name === 'AbortError') return; } }
   try { await navigator.clipboard.writeText(url); $('#note').textContent = '✅ 카드 링크를 복사했어요. 카카오톡이나 문자에 붙여 넣어 보내세요.'; }
   catch { prompt('아래 링크를 복사해서 보내세요.', url); }
 };
-function route() {
-  if (card) { previewing = false; $('#env .to').textContent = `To. ${card.to}`; setAct('cover'); show('cover'); return; }
-  try { const d = JSON.parse(store.get(DRAFT) || '{}'); $('#fTo').value = d.to || ''; $('#fMsg').value = d.msg || ''; $('#fFrom').value = d.from || ''; } catch { /* 저장된 글이 깨졌으면 빈 칸 */ }
-  if (location.hash.length > 1) $('#note').textContent = '카드 링크가 끝까지 복사되지 않은 것 같아요. 보낸 분께 링크를 다시 받아 주세요.';
-  maker();
-}
-addEventListener('hashchange', () => location.reload());
-route();
+if (card.from !== '바로교육연구소') $('#env p').firstChild.textContent = `${card.from} 님이 카드를 보냈어요`;
+$('#env .to').textContent = `To. ${card.to}`; setAct('cover'); show('cover');
 </script>
 </body>
 </html>
