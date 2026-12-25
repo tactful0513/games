@@ -17,8 +17,19 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:b
 #shade{position:fixed;inset:0;pointer-events:none;background:linear-gradient(#0b143099,#0000 24%,#0000 62%,#0b1430cc)}
 #white{position:fixed;inset:0;background:#eef4ff;opacity:0;pointer-events:none;transition:opacity .7s;z-index:4}
 #white.on{opacity:1}
-#cap{position:fixed;left:20px;right:20px;bottom:calc(88px + env(safe-area-inset-bottom));text-align:center;font-family:"Nanum Myeongjo","AppleMyungjo","Batang",serif;font-size:clamp(20px,5.4vw,30px);line-height:1.5;font-weight:700;text-shadow:0 2px 14px #000c,0 0 2px #000;opacity:0;transform:translateY(10px);transition:.6s;pointer-events:none;white-space:pre-line}
+#cap{position:fixed;left:20px;right:20px;bottom:calc(104px + env(safe-area-inset-bottom));text-align:center;font-family:"Nanum Myeongjo","AppleMyungjo","Batang",serif;font-size:clamp(20px,5.4vw,30px);line-height:1.5;font-weight:700;text-shadow:0 2px 14px #000c,0 0 2px #000;opacity:0;transform:translateY(10px);transition:.6s;pointer-events:none;white-space:pre-line}
 #hint{position:fixed;left:0;right:0;bottom:calc(48px + env(safe-area-inset-bottom));text-align:center;font-size:15px;color:#ffe2a0;text-shadow:0 1px 6px #000;opacity:0;transition:opacity .5s;pointer-events:none}
+#hint span{display:inline-block;max-width:calc(100vw - 32px);padding:9px 18px;border-radius:22px;background:#0b1430d0;border:1px solid #ffd98a88;font-size:17px;font-weight:700}
+/* 조작 안내: 누를 곳을 짚는 손가락, 썰매 연습판 */
+#hand{position:fixed;left:0;top:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .4s}#hand.on{opacity:1}
+#hand i{position:absolute;left:-38px;top:-38px;width:76px;height:76px;border-radius:50%;border:4px solid #ffe08a;animation:ringp 1.2s ease-out infinite}
+#hand b{position:absolute;left:-14px;top:6px;font-size:46px;line-height:1;font-weight:400;filter:drop-shadow(0 3px 6px #000b);animation:tapp 1.2s ease-in-out infinite}
+@keyframes ringp{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.35);opacity:0}}@keyframes tapp{0%,60%,100%{transform:translateY(16px)}25%{transform:none}}
+#guide{position:fixed;left:16px;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:3;max-width:380px;margin:auto;padding:16px 18px 18px;border-radius:18px;background:#0b1430e6;border:1px solid #ffd98a88;text-align:center;pointer-events:none;box-shadow:0 10px 40px #0008}
+#guide h3{font-size:19px;margin-bottom:4px}#guide p{font-size:16px;line-height:1.55;color:#ffe9bd}
+#guide .rail{position:relative;height:62px;margin:6px auto 4px;max-width:250px}#guide .rail::before{content:"◀";position:absolute;left:0;top:17px;color:#ffe08a;font-size:20px}#guide .rail::after{content:"▶";position:absolute;right:0;top:17px;color:#ffe08a;font-size:20px}
+#guide .rail b{position:absolute;left:50%;top:8px;margin-left:-22px;font-size:42px;line-height:1;font-weight:400;animation:swipe 2.4s ease-in-out infinite}@keyframes swipe{0%,100%{transform:translateX(-72px)}50%{transform:translateX(72px)}}
+@media (orientation:landscape) and (max-height:480px){#guide{bottom:10px;padding:8px 14px}#guide .rail{height:50px;margin:0 auto}}
 #cap.on{opacity:1;transform:none}#hint.on{opacity:1}
 #count{position:fixed;left:16px;top:calc(14px + env(safe-area-inset-top));font-size:18px;font-weight:700;color:#ffe08a;text-shadow:0 1px 6px #000}
 #snd{position:fixed;right:14px;top:calc(12px + env(safe-area-inset-top));width:46px;height:46px;border-radius:50%;border:1px solid #fff4;background:#0b1430a0;color:#fff;font-size:20px;z-index:9;cursor:pointer}
@@ -36,7 +47,7 @@ button:active{transform:scale(.98)}
 #pop.on{animation:pop .8s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{0%{opacity:0;transform:scale(.3)}30%{opacity:1;transform:scale(1.15)}75%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-34px)}}
 #count.on{animation:bump .4s}@keyframes bump{40%{transform:scale(1.5)}}#count{transform-origin:left}
 .fs,.tw,.cf{position:fixed;left:0;top:0;pointer-events:none;z-index:5}.fs{font-size:30px}.tw{width:8px;height:8px;border-radius:50%;background:#ffe9a8;box-shadow:0 0 10px 3px #ffc85a}.cf{width:9px;height:14px;z-index:6}
-@media (orientation:landscape){#cap{bottom:calc(46px + env(safe-area-inset-bottom));font-size:24px}#hint{bottom:calc(18px + env(safe-area-inset-bottom))}}
+@media (orientation:landscape){#cap{bottom:calc(66px + env(safe-area-inset-bottom));font-size:24px}#hint{bottom:calc(18px + env(safe-area-inset-bottom))}}
 /* 봉투 */
 #cover{background:#0b143066}
 #env{background:none;border:0;padding:0;cursor:pointer;color:inherit;font-family:inherit;animation:float 4s ease-in-out infinite}
@@ -63,8 +74,9 @@ button:active{transform:scale(.98)}
 #sheet #msg{margin:18px 0;font-size:18px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere;min-height:120px}
 #sheet #from{text-align:right;font-size:19px;font-weight:700;overflow-wrap:anywhere}
 #btns{display:grid;gap:10px;margin-top:16px}
+#sheet.zoom{animation:near .45s ease-out}@keyframes near{from{transform:scale(1.06);opacity:.3}}
 @keyframes rise{from{transform:translateY(60vh) rotate(-4deg);opacity:0}}
-@media (prefers-reduced-motion:reduce){#env,#sheet,#pop.on,#flash.on{animation:none}}
+@media (prefers-reduced-motion:reduce){#hand i,#hand b,#env,#sheet,#sheet.zoom,#pop.on,#flash.on{animation:none}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
 </head>
@@ -73,6 +85,8 @@ button:active{transform:scale(.98)}
 <div id="count" aria-live="polite"></div>
 <div id="cap" aria-live="polite"></div>
 <div id="hint"></div>
+<div id="hand" aria-hidden="true"><i></i><b>👆</b></div>
+<div id="guide" class="hide" role="status"><h3>썰매를 직접 몰아 보세요!</h3><div class="rail"><b>👆</b></div><p id="how"></p></div>
 <div id="flash"></div><div id="pop"></div>
 <div id="white"></div>
 <img id="logo" src="img/logo.webp" alt="바로교육연구소">
@@ -269,6 +283,18 @@ async function build() {
   for (const s of [-1, 1]) { const r = new T.Mesh(new T.TorusGeometry(.24, .07, 10, 24), gold); r.position.set(s * .22, .33, 0); r.rotation.z = s * .5; r.scale.y = .7; lid.add(r); }
   lid.position.y = 1.1; gift.add(lid); const gg = glow(0xffd27a, 5, 0); gg.position.y = 1; gift.add(gg); gift.position.set(0, 0, 6.2); gift.scale.setScalar(.001); sq.add(gift);
 
+  // 상자에서 나오는 편지지 (앞면에 받는 사람 이름)
+  const pc = document.createElement('canvas'); pc.width = 512; pc.height = 660; const paperT = new T.CanvasTexture(pc); paperT.colorSpace = T.SRGBColorSpace;
+  const paper = new T.Mesh(new T.PlaneGeometry(1.24, 1.6), new T.MeshBasicMaterial({ map: paperT, side: T.DoubleSide, fog: false })); paper.visible = false; scene.add(paper);
+  function writePaper(to) {
+    const g = pc.getContext('2d'), bg = g.createLinearGradient(0, 0, 200, 660); bg.addColorStop(0, '#fffaf0'); bg.addColorStop(1, '#f3e2c2'); g.fillStyle = bg; g.fillRect(0, 0, 512, 660);
+    g.strokeStyle = '#c8202f'; g.lineWidth = 6; g.strokeRect(22, 22, 468, 616); g.strokeStyle = '#d9b36a'; g.lineWidth = 2; g.strokeRect(34, 34, 444, 592);
+    g.fillStyle = '#3a2417'; g.font = '700 44px "Nanum Myeongjo","AppleMyungjo","Batang",serif'; g.fillText(to ? `To. ${to}` : 'Merry Christmas', 66, 130, 380);
+    g.strokeStyle = '#5a35203a'; for (let y = 200; y < 540; y += 52) { g.beginPath(); g.moveTo(66, y); g.lineTo(446, y); g.stroke(); }
+    g.font = '64px serif'; g.fillText('🎄', 370, 600); paperT.needsUpdate = true;
+  }
+  const beam = new T.Mesh(new T.CylinderGeometry(1.5, .45, 5, 24, 1, true), new T.MeshBasicMaterial({ color: 0xffd98a, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false })); beam.position.set(0, 3.3, 6.2); sq.add(beam);
+
   // 카메라를 따라다니는 눈
   const SN = 900, sp = new Float32Array(SN * 3); for (let i = 0; i < SN; i++) { sp[i * 3] = (Math.random() - .5) * 34; sp[i * 3 + 1] = Math.random() * 22; sp[i * 3 + 2] = (Math.random() - .5) * 40; }
   const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.BufferAttribute(sp, 3));
@@ -282,7 +308,7 @@ async function build() {
   const ringT = new T.CanvasTexture(rc);
   function ring(p, color = 0xffd98a, size = 5) { const s = new T.Sprite(new T.SpriteMaterial({ map: ringT, color, blending: T.AdditiveBlending, depthWrite: false, transparent: true, fog: false })); s.position.copy(p); scene.add(s); s.v = new T.Vector3(); s.life = 1; s.grow = size; parts.push(s); }
 
-  return { T, renderer, scene, cam, street, fly, sq, stops, rud, nose, sleigh, land, clouds, skyStars, glow, ring, tree, lvl, bulbs, top, halo, friends, gift, lid, gg, snow, sp, SN, parts, burst, fb, TH };
+  return { T, renderer, scene, cam, street, fly, sq, stops, rud, nose, sleigh, land, clouds, skyStars, glow, ring, paper, writePaper, beam, tree, lvl, bulbs, top, halo, friends, gift, lid, gg, snow, sp, SN, parts, burst, fb, TH };
 }
 
 /* ---------- 진행 ---------- */
@@ -290,7 +316,8 @@ let act = 'idle', stars = 0, look = { x: 0, y: 0 }, steer = 0, steerT = 0, taps 
 const ez = t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
 const setAct = a => { act = a; document.body.dataset.act = a; };
 const cap = t => { $('#cap').textContent = t || $('#cap').textContent; $('#cap').classList.toggle('on', !!t); };
-const hint = t => { if (t) $('#hint').textContent = t; $('#hint').classList.toggle('on', !!t); };
+const mouse = matchMedia('(hover:hover) and (pointer:fine)').matches; // 컴퓨터면 마우스·키보드 기준으로 설명
+const hint = t => { if (t) { const e = document.createElement('span'); e.textContent = t; $('#hint').replaceChildren(e); } $('#hint').classList.toggle('on', !!t); };
 const addStar = () => { stars++; $('#count').textContent = `⭐ ${stars}`; };
 const tween = (sec, fn) => new Promise(r => { const id = runId; let t = 0; anims.push(dt => { if (id !== runId) return true; t = Math.min(1, t + dt / sec); fn(ez(t), t); if (t >= 1) { r(); return true; } }); });
 const anims = [];
@@ -300,7 +327,7 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 let shake = 0, kick = 0, slow = 1, boost = 0, combo = 0, squash = 0, hop = 0;
 const again = (el, c = 'on') => { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); };
 const vib = p => navigator.vibrate?.(p);
-const popText = t => { $('#pop').textContent = t; again($('#pop')); };
+const popText = t => { $('#pop').style.top = ''; $('#pop').textContent = t; again($('#pop')); };
 const flash = () => again($('#flash'));
 // 한 번에 터뜨리기: 충격파 + 입자 + 흔들림 + 시야 튕김 + 진동
 function impact(p, n, pow, o = {}) { world.burst(p, n, pow, o.cols); world.ring(p, o.color, o.ring || 5); shake = Math.max(shake, o.shake ?? .12); kick = Math.max(kick, o.kick ?? 3); vib(o.vib ?? 25); }
@@ -311,11 +338,23 @@ function twinkle(x, y) { for (let i = 0; i < 7; i++) { const a = i / 7 * 6.28, r
 function confetti() { if (calm) return; for (let i = 0; i < 70; i++) { const x = Math.random() * innerWidth, e = dom('cf', [{ transform: `translate(${x}px,-20px)` }, { transform: `translate(${x + (Math.random() - .5) * 160}px,${innerHeight + 20}px) rotate(${Math.random() * 900}deg)` }], 2200 + Math.random() * 2200, '', 'linear'); e.style.background = ['#d92b3a', '#ffcf5a', '#2f8f57', '#fff'][i % 4]; } }
 const swap = async fn => { sfx.whoosh(); kick = 10; $('#white').classList.add('on'); await wait(.75); fn(); await wait(.15); $('#white').classList.remove('on'); };
 
+/* 카메라 감독: 위치(x·y·z), 보는 곳(tx·ty·tz), 당기기(zoom), 기울이기(roll)를 지금 상태에서 부드럽게 옮김. 새 지시가 오면 앞의 것은 멈춤 */
+const rig = { x: 0, zoom: 0, roll: 0 }; let camId = 0;
+const out = t => 1 - (1 - t) ** 3, snap = t => 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2; // snap = 살짝 지나쳤다 돌아옴
+function camSet(o) { const p = world.cam.position; for (const k in o) { const v = o[k]; if (k === 'y' || k === 'z') p[k] = v; else if (k[0] === 't') base[k[1]] = v; else rig[k] = v; } }
+function camTo(sec, o, ease = ez) {
+  const c = ++camId, p = world.cam.position, a = { x: rig.x, y: p.y, z: p.z, tx: base.x, ty: base.y, tz: base.z, zoom: rig.zoom, roll: rig.roll };
+  if (calm) o = { ...o, zoom: 0, roll: 0 };
+  return tween(sec, (_, t) => { if (c !== camId) return; const k = ease(t), n = {}; for (const i in o) n[i] = a[i] + (o[i] - a[i]) * k; camSet(n); });
+}
+const tall = () => innerWidth < innerHeight;
+
 function reset() {
-  runId++; anims.length = 0; taps = null; stars = combo = 0; bounce = boost = shake = kick = 0; slow = 1; steer = steerT = 0; goal = 0; $('#count').textContent = ''; cap(''); hint('');
+  runId++; anims.length = 0; taps = null; stars = combo = 0; bounce = boost = shake = kick = 0; slow = 1; steer = steerT = 0; goal = 0; $('#count').textContent = ''; cap(''); hint(''); $('#guide').classList.add('hide'); flying = false;
   nightFog(); const w = world; w.street.visible = true; w.fly.visible = w.sq.visible = false; w.lvl.value = 0; w.top.visible = false; w.halo.material.opacity = 0; w.gg.material.opacity = 0;
   w.stops.forEach(s => { s.visible = true; s.scale.setScalar(1); }); w.friends.forEach(f => { f.scale.setScalar(.001); f.sh.visible = false; }); w.gift.scale.setScalar(.001); w.lid.position.set(0, 1.1, 0); w.lid.rotation.set(0, 0, 0);
-  w.cam.position.set(0, 1.9, 6); base.set(0, 2.3, -30);
+  camId++; camSet({ x: 0, y: 1.9, z: 6, tx: 0, ty: 2.3, tz: -30, zoom: 0, roll: 0 });
+  w.paper.visible = false; w.beam.material.opacity = 0; fleeing = 0; paperSway = false; $('#sheet').classList.remove('zoom'); w.writePaper(card?.to);
 }
 let base = null;
 const nightFog = () => { const f = world.scene.fog; f.near = 18; f.far = 95; f.color.setHex(0x14244f); };
@@ -325,51 +364,90 @@ async function journey() {
   show(null); setAct('street'); play('street'); prep();
   cap('하얀 눈이 내리는 크리스마스 밤이에요');
   const lines = ['올 한 해, 정말 수고 많았어요', '힘들었던 날은 눈 속에 살짝 묻어 두고', '좋았던 날만 별빛으로 가져가요'];
+  // 지붕 위에서 거리로 내려앉는 첫 장면
+  camSet({ x: -1.2, y: 11, z: 13, tx: 0, ty: 3, tz: -22, roll: calm ? 0 : .05 });
+  await camTo(5, { x: 0, y: 1.9, z: w.stops[0].position.z + 6.4, tx: .2, ty: 2.2, tz: w.stops[0].position.z - 20, roll: 0 }); if (!alive()) return;
   for (let i = 0; i < 3; i++) {
-    const s = w.stops[i], z0 = w.cam.position.z, z1 = s.position.z + 6.4;
-    await tween(i ? 4 : 4.6, e => { w.cam.position.z = z0 + (z1 - z0) * e; }); if (!alive()) return;
-    if (!i) cap(''); hint('별빛을 톡 눌러 보세요');
-    await tapOn(s); if (!alive()) return;
-    hint(''); impact(s.position, 34, 4.5); chime(76 + i * 2, 79 + i * 2, 84 + i * 2); s.visible = false; starToCount(s.position); cap(lines[i]); await wait(1.1); if (!alive()) return;
+    const s = w.stops[i], q = s.position, side = Math.sign(q.x);
+    if (i) { await camTo(3.6, { x: -side * .5, y: i === 1 ? 1.2 : 2.6, z: q.z + 6.4, tx: q.x * .3, ty: 2.2, tz: q.z - 20, zoom: 0, roll: 0 }); if (!alive()) return; } // 두 번째는 낮게, 세 번째는 높게
+    cap(''); hint(i ? (mouse ? '이번 별도 클릭해 주세요' : '이번 별도 톡 눌러 주세요') : mouse ? '반짝이는 별을 클릭해서 모아 주세요' : '반짝이는 별을 손가락으로 톡 눌러 주세요');
+    await tapOn(s); if (!alive()) return; hint('');
+    // 별로 훅 다가갔다가 터지는 순간 튕겨 나옴
+    chime(76 + i * 2); await camTo(.38, { x: q.x * .6, y: q.y, z: q.z + 3.4, tx: q.x, ty: q.y, tz: q.z, zoom: -8, roll: side * .07 }, out); if (!alive()) return;
+    impact(q, 34, 4.5, { kick: 8, shake: .16 }); chime(79 + i * 2, 84 + i * 2); s.visible = false; starToCount(q); cap(lines[i]);
+    camTo(.9, { x: 0, y: 1.9, z: q.z + 5.6, tx: 0, ty: 2.2, tz: q.z - 20, zoom: 0, roll: 0 }, snap); await wait(1.3); if (!alive()) return;
   }
-  const z0 = w.cam.position.z; await tween(3.6, e => { w.cam.position.z = z0 + (-46.6 - z0) * e; base.y = 2.3 - .5 * e; base.z = -30 - 26 * e; }); if (!alive()) return;
-  cap('기다리고 있었어요!\n썰매에 타실래요?'); hint('루돌프를 톡 눌러 보세요'); bounce = 1;
-  await tapOn(w.rud); if (!alive()) return; bounce = 0; hint(''); hop = 1; impact(w.nose.position, 40, 5, { cols: [0xff4433, 0xffb08a, 0xffffff], color: 0xff6a55, ring: 7, kick: 6 }); flash(); chime(72, 76, 79, 84, 88); cap(''); await wait(.5); if (!alive()) return;
+  // 루돌프: 낮은 곳에서 올려다보며 다가감
+  await camTo(3.2, { x: .7, y: .9, z: -46.4, tx: .05, ty: 1.75, tz: -52 }); if (!alive()) return;
+  cap('기다리고 있었어요!\n썰매에 타실래요?'); hint(mouse ? '루돌프를 클릭하면 썰매가 출발해요' : '루돌프를 톡 누르면 썰매가 출발해요'); bounce = 1;
+  await tapOn(w.rud); if (!alive()) return; bounce = 0; hint(''); cap(''); chime(72, 76, 79);
+  await camTo(.6, { x: .13, y: 1.95, z: -49.3, tx: .13, ty: 1.95, tz: -52, zoom: -10 }, out); if (!alive()) return; // 빨간 코 클로즈업
+  impact(w.nose.position, 40, 5, { cols: [0xff4433, 0xffb08a, 0xffffff], color: 0xff6a55, ring: 7, kick: 6 }); flash(); chime(79, 84, 88); vib([20, 40, 60]); await wait(.45); if (!alive()) return;
+  hop = 1; camTo(.5, { y: 2.6, z: -47, zoom: 6 }, out); await wait(.35); if (!alive()) return;
 
-  // 비행
-  await swap(() => { if (!alive()) return; w.street.visible = false; w.fly.visible = true; w.scene.fog.near = 40; w.scene.fog.far = 260; w.scene.fog.color.setHex(0x33507f); w.cam.position.set(0, 3.2, 9.5); base.set(0, .6, -20); w.sleigh.position.set(0, 0, 0); w.skyStars.forEach((s, i) => { s.visible = true; s.position.set(Math.sin(i * 2.1) * 2.6, .4 + Math.cos(i * 1.3) * .5, -34 - i * 15); }); setAct('fly'); play('fly'); }); if (!alive()) return;
-  hint('화면을 좌우로 밀어 별빛을 모아 보세요');
-  flyT = 0; await tween(14, (e, t) => { flyT = t; if (t > .22) hint(''); }); if (!alive()) return;
-  cap('저기, 불 꺼진 트리가 보여요'); await wait(2); if (!alive()) return; cap('');
+  // 비행: 옆에서 스치듯 돌아 썰매 뒤로
+  await swap(() => { if (!alive()) return; w.street.visible = false; w.fly.visible = true; w.scene.fog.near = 40; w.scene.fog.far = 260; w.scene.fog.color.setHex(0x33507f); w.sleigh.position.set(0, 0, 0); w.skyStars.forEach((s, i) => { s.visible = true; s.position.set(Math.sin(i * 2.1) * 2.6, .4 + Math.cos(i * 1.3) * .5, -34 - i * 15); }); setAct('fly'); play('fly'); camId++; camSet({ x: -7, y: 7.5, z: 17, tx: 0, ty: 0, tz: -2, zoom: 0, roll: calm ? 0 : -.22 }); }); if (!alive()) return;
+  await camTo(2, { x: 0, y: 3.2, z: 9.5, tx: 0, ty: .6, tz: -20, roll: 0 }); if (!alive()) return;
+  // 출발 전 연습: 썰매를 한번 움직여 보면 별이 날아오기 시작 (가만히 있어도 9초 뒤 출발)
+  $('#how').textContent = mouse ? '마우스로 화면을 잡고 좌우로 끌거나, 키보드 ← → 키를 누르면 썰매가 움직여요.' : '화면에 손가락을 댄 채 왼쪽, 오른쪽으로 밀면 썰매가 따라 움직여요.';
+  $('#guide').classList.remove('hide'); moved = 0;
+  for (const t0 = performance.now(); moved < .5 && performance.now() - t0 < 9000;) { await wait(.1); if (!alive()) return; }
+  if (moved >= .5) { chime(79, 84, 88); popText('잘했어요!'); }
+  await wait(.7); if (!alive()) return; $('#guide').classList.add('hide'); flying = true; boost = 1; hint('날아오는 별에 썰매를 부딪쳐 모아요');
+  tween(6, (e, t) => { if (t >= 1) hint(''); });
+  await wait(7); if (!alive()) return; camTo(2.2, { y: 2, z: 8.6, ty: 1.6 }); // 중반: 썰매 가까이 낮게
+  await wait(4); if (!alive()) return; camTo(2.2, { y: 4.4, z: 11, ty: .2 });
+  await wait(3); if (!alive()) return; hint('');
+  // 썰매가 달을 향해 솟아오름
+  cap('저기, 불 꺼진 트리가 보여요'); sfx.whoosh(); chime(84, 88, 91); boost = 1.6; tween(2.3, (e, t) => { fleeing = t * t; }); camTo(2.3, { y: 2.2, z: 10, tx: -4, ty: 9, tz: -30, zoom: -8, roll: .06 }); await wait(2.1); if (!alive()) return; cap('');
 
-  // 트리
-  await swap(() => { if (!alive()) return; w.fly.visible = false; w.sq.visible = true; nightFog(); w.cam.position.set(0, 2.4, 24); base.set(0, 5, 0); setAct('tree'); play('street'); }); if (!alive()) return;
-  await tween(3.4, e => { w.cam.position.z = 24 - 5.5 * e; }); if (!alive()) return;
+  // 트리: 발치에서 올려다보다가 물러나며 전체가 드러남
+  await swap(() => { if (!alive()) return; w.fly.visible = false; w.sq.visible = true; nightFog(); setAct('tree'); play('street'); camId++; camSet({ x: 1.6, y: .7, z: 7.5, tx: 0, ty: 9.5, tz: 0, zoom: 0, roll: calm ? 0 : -.08 }); }); if (!alive()) return;
+  await camTo(3.6, { x: 0, y: 2.4, z: 18.5, tx: 0, ty: 5, tz: 0, roll: 0 }); if (!alive()) return;
   cap('모아 온 별빛을 트리에 달아 주세요');
   for (let i = 1; i <= 5; i++) {
-    hint(`트리를 톡톡 눌러 보세요 (${i - 1}/5)`); await tapOn(w.tree); if (!alive()) return;
+    hint(`트리를 ${mouse ? '클릭해' : '톡톡 눌러'} 주세요 (${i - 1}/5)`); await tapOn(w.tree); if (!alive()) return;
     goal = i / 5; chime(67 + i * 3, 71 + i * 3, 74 + i * 3); squash = 1; impact(new T.Vector3((Math.random() - .5) * 2, i / 5 * 8, .6), 16 + i * 6, 3 + i * .5, { shake: .06 + i * .04, kick: 1.5 + i * .6, ring: 5 + i * 1.5, vib: 15 + i * 8 }); popText(['반짝!', '반짝반짝!', '좋아요!', '거의 다 됐어요!', '완성!'][i - 1]);
+    camTo(.8, { x: (i % 2 ? 1 : -1) * (.8 + i * .25), y: 2.2 + i * .35, z: 18.5 - i * .75, ty: 4 + i * .4, roll: (i % 2 ? -1 : 1) * .025 }, snap); // 누를 때마다 좌우로 돌며 불빛을 따라 올라감
   }
-  hint(''); cap(''); play(''); await wait(.8); if (!alive()) return;
-  // 하이라이트: 잠깐 느려졌다가 별이 켜지며 음악이 터짐
-  slow = calm ? 1 : .3; setTimeout(() => { slow = 1; }, 650); play('finale'); flash(); sfx.boom(); w.top.visible = true; impact(w.top.position, 80, 9, { shake: .5, kick: 12, ring: 26, vib: [40, 40, 160] }); w.ring(w.top.position, 0xffffff, 14); tween(.7, (e, t) => w.top.scale.setScalar(1 + Math.sin(t * Math.PI) * .9)); chime(72, 76, 79, 84, 88, 91); cap('메리 크리스마스!');
-  tween(1.6, e => { w.halo.material.opacity = .34 * e; });
-  for (const f of w.friends) { f.sh.visible = true; chime(84 + w.friends.indexOf(f) * 3); vib(12); await tween(.45, (e, t) => f.scale.setScalar(Math.max(.001, e * (1 + Math.sin(t * Math.PI) * .18)))); if (!alive()) return; }
-  for (let i = 0; i < 9; i++) setTimeout(() => { if (!alive()) return; sfx.boom(); shake = Math.max(shake, .08); const p = new T.Vector3((Math.random() - .5) * 11, 9 + Math.random() * 4, -4); w.ring(p, 0xffffff, 6); w.burst(p, 46, 8, [[0xff5a5a, 0xffd0c0], [0xffd76a, 0xffffff], [0x7dffb0, 0xe0fff0], [0x8ab8ff, 0xffffff]][i % 4]); }, i * 420);
-  await wait(2.2); if (!alive()) return;
-  tween(.6, (e, t) => w.gift.scale.setScalar(Math.max(.001, e * .8 * (1 + Math.sin(t * Math.PI) * .3)))); w.gg.material.opacity = .5;
-  await tween(1.6, e => { const tall = innerWidth < innerHeight; w.cam.position.z = 18.5 - (tall ? 2.5 : 0) * e; base.y = 5 - (tall ? 1.1 : .2) * e; }); if (!alive()) return;
-  cap('선물이 하나 남았어요'); hint('선물 상자를 톡 눌러 보세요'); bounce = 1;
-  await tapOn(w.gift); if (!alive()) return; bounce = 0; cap(''); hint(''); chime(79, 84, 88, 91, 96);
-  impact(w.gift.position.clone().setY(1.3), 70, 7, { shake: .35, kick: 9, ring: 9, vib: [30, 30, 90] }); flash(); sfx.boom();
-  tween(.8, e => { w.lid.position.y = 1.1 + e * 3; w.lid.position.x = e * 1.6; w.lid.rotation.z = -e * 2.4; w.gg.material.opacity = .5 + e * .5; });
-  await wait(.8); if (!alive()) return; openLetter();
+  hint(''); cap(''); play('');
+  await camTo(1.1, { x: 0, y: 8.6, z: 8.4, tx: 0, ty: w.TH + .1, tz: 0, zoom: -6, roll: 0 }); if (!alive()) return; // 꼭대기로 솟구쳐 숨을 고름
+  // 하이라이트: 잠깐 느려졌다가 별이 켜지며 음악이 터지고, 뒤로 크게 물러남
+  slow = calm ? 1 : .3; setTimeout(() => { slow = 1; if (alive()) camTo(1.5, { x: 0, y: 2.4, z: 19.5, ty: 5.2, zoom: 0 }, out); }, 750); play('finale'); flash(); sfx.boom(); w.top.visible = true; impact(w.top.position, 80, 9, { shake: .5, kick: 9, ring: 26, vib: [40, 40, 160] }); w.ring(w.top.position, 0xffffff, 14); tween(.7, (e, t) => w.top.scale.setScalar(1 + Math.sin(t * Math.PI) * .9)); chime(72, 76, 79, 84, 88, 91); cap('메리 크리스마스!');
+  tween(1.6, e => { w.halo.material.opacity = .34 * e; }); await wait(2.4); if (!alive()) return;
+  for (let i = 0; i < 9; i++) setTimeout(() => { if (!alive()) return; sfx.boom(); shake = Math.max(shake, .08); const p = new T.Vector3((Math.random() - .5) * 11, 9 + Math.random() * 4, -4); w.ring(p, 0xffffff, 6); w.burst(p, 46, 8, [[0xff5a5a, 0xffd0c0], [0xffd76a, 0xffffff], [0x7dffb0, 0xe0fff0], [0x8ab8ff, 0xffffff]][i % 4]); }, i * 480);
+  // 산타 → 루돌프 → 눈사람을 차례로 비춤
+  for (const [i, f] of w.friends.entries()) {
+    const q = f.position; camTo(.55, { x: q.x * .55, y: 1.9, z: q.z + 7.2, tx: q.x, ty: 2, tz: q.z, roll: i === 1 ? -.03 : .03 }, out);
+    f.sh.visible = true; chime(84 + i * 3, 88 + i * 3); vib(12); tween(.45, (e, t) => f.scale.setScalar(Math.max(.001, e * (1 + Math.sin(t * Math.PI) * .22)))); await wait(.95); if (!alive()) return;
+  }
+  await camTo(1.3, { x: 0, y: 2.4, z: tall() ? 16.5 : 18.5, tx: 0, ty: tall() ? 4.2 : 4.8, tz: 0, roll: 0 }); if (!alive()) return;
+
+  // 선물 상자: 쿵 떨어지고, 누르면 바로 앞까지 다가가 뚜껑이 열리며 편지지가 나옴
+  w.gift.scale.setScalar(.8); w.gg.material.opacity = .5; await tween(.5, (e, t) => { fall = (1 - t * t) * 9; }); if (!alive()) return; fall = 0;
+  sfx.boom(); shake = .3; vib(50); w.ring(new T.Vector3(0, .3, 6.4), 0xffffff, 6); w.burst(new T.Vector3(0, .2, 6.4), 24, 3, [0xffffff, 0xdfe8ff]);
+  cap('선물이 하나 남았어요'); hint(mouse ? '선물 상자를 클릭하면 편지가 열려요' : '선물 상자를 톡 누르면 편지가 열려요'); bounce = 1;
+  await tapOn(w.gift); if (!alive()) return; bounce = 0; cap(''); hint(''); play('letter'); chime(72, 76, 79);
+  await camTo(1.3, { x: 0, y: 2.3, z: 10.6, tx: 0, ty: 1, tz: 6.2, zoom: 0 }); if (!alive()) return;
+  tween(.9, (e, t) => { rattle = Math.sin(t * Math.PI); }); vib([15, 60, 15, 60, 15, 60, 30]); for (let i = 0; i < 6; i++) chime(74 + i * 2); camTo(.9, { zoom: -6 }); await wait(.95); if (!alive()) return;
+  impact(w.gift.position.clone().setY(1.2), 70, 6, { shake: .35, kick: 12, ring: 9, vib: [30, 30, 90] }); flash(); sfx.boom(); chime(79, 84, 88, 91, 96);
+  tween(.8, e => { w.lid.position.y = 1.1 + e * 3.4; w.lid.position.x = e * 2.4; w.lid.rotation.z = -e * 2.8; w.gg.material.opacity = .5 + e * .4; w.beam.material.opacity = e * .22; });
+  const P = w.paper; P.visible = true; P.rotation.set(0, 0, 0); P.scale.setScalar(.01);
+  camTo(1.9, { y: 2.7, z: 10.9, ty: 2.1, zoom: 0 });
+  await tween(1.9, (e, t) => { const k = out(t); P.position.set(Math.sin(t * 5) * .16, .7 + k * 1.75, 6.2 + k * .5); P.scale.setScalar(.15 + k * .75); P.rotation.y = (1 - k) * 9.42; }); if (!alive()) return; // 빛을 타고 돌며 떠오름
+  paperSway = true; await wait(.7); paperSway = false; if (!alive()) return;
+  // 편지지가 눈앞으로 다가와 화면을 채우면 진짜 편지로 이어짐
+  sfx.whoosh(); const p0 = P.position.clone(), q0 = P.quaternion.clone(), dir = new T.Vector3(), to = new T.Vector3();
+  tween(.8, e => { w.beam.material.opacity = .22 * (1 - e); });
+  await tween(.85, e => { w.cam.getWorldDirection(dir); to.copy(w.cam.position).addScaledVector(dir, tall() ? 1.75 : 2); P.position.lerpVectors(p0, to, e); P.quaternion.slerpQuaternions(q0, w.cam.quaternion, e); P.scale.setScalar(.9 + e * .1); }); if (!alive()) return;
+  $('#sheet').classList.add('zoom'); openLetter(); P.visible = false;
 }
-let flyT = 0;
+let fleeing = 0, fall = 0, rattle = 0, paperSway = false;
+let flying = false, moved = 0;
 
 let typing = null;
 function openLetter() {
-  setAct('letter'); show('letter'); play('letter'); confetti(); const c = card;
+  setAct('letter'); show('letter'); if (want !== 'letter') play('letter'); confetti(); const c = card;
   $('#sheet h2').textContent = c.to ? `To. ${c.to}` : ''; $('#from').textContent = c.from ? `From. ${c.from}` : '';
   $('#reply').textContent = previewing ? '돌아가서 보내기' : '나도 카드 보내기';
   clearInterval(typing); const chars = [...c.msg]; let n = 0; $('#msg').textContent = '';
@@ -386,7 +464,7 @@ const hitTap = (x, y, force) => {
     const p = c.clone().project(world.cam), q = c.clone().add(new T.Vector3(0, r.y / 2, 0)).project(world.cam);
     ok = Math.hypot((p.x + 1) / 2 * innerWidth - x, (1 - p.y) / 2 * innerHeight - y) < Math.max(80, Math.abs(q.y - p.y) / 2 * innerHeight * 1.1);
   }
-  if (ok) { const t = taps; taps = null; t.r(); }
+  if (ok) { const t = taps; taps = null; t.r(); } else { vib(10); again($('#hand'), 'on'); popText('여기예요! 👆'); $('#pop').style.top = Math.max(60, Math.min(innerHeight - 200, handY - 110)) + 'px'; }
 };
 let ptr = null;
 addEventListener('pointerdown', e => { if (e.target.tagName !== 'CANVAS') return; ptr = { x: e.clientX, s: steerT }; twinkle(e.clientX, e.clientY); hitTap(e.clientX, e.clientY); });
@@ -400,7 +478,7 @@ addEventListener('keydown', e => { keys[e.key] = true; if ((e.key === ' ' || e.k
 addEventListener('keyup', e => { keys[e.key] = false; });
 
 /* ---------- 매 장면 ---------- */
-let last = 0, pz = 0, stepAt = 0, trailAt = 0, shootAt = 0; const lk = { x: 0, y: 0 };
+let sway = 0, handY = 0, lastT = 0, last = 0, pz = 0, stepAt = 0, trailAt = 0, shootAt = 0; const lk = { x: 0, y: 0 };
 function frame(now) {
   requestAnimationFrame(frame); const w = world, dt = Math.min(.05, (now - last) / 1000) * slow, t = now / 1000; last = now;
   for (let i = anims.length - 1; i >= 0; i--) if (anims[i](dt)) anims.splice(i, 1);
@@ -412,13 +490,13 @@ function frame(now) {
   if (w.street.visible) { w.rud.position.y = bounce ? Math.abs(Math.sin(t * 4)) * .16 : 0; if (hop > 0) { hop = Math.max(0, hop - dt * 1.6); w.rud.position.y = Math.sin(hop * Math.PI) * 1; } w.nose.position.y = 1.92 + w.rud.position.y; }
   if (w.fly.visible) {
     if (keys.ArrowLeft) steerT = Math.max(-1, steerT - dt * 2.2); if (keys.ArrowRight) steerT = Math.min(1, steerT + dt * 2.2);
-    const ps = steer; steer += (steerT - steer) * .09;
-    w.sleigh.position.set(steer * 2.7, Math.sin(t * 1.7) * .22, 0); w.sleigh.rotation.z = -(steer - ps) * 5 + Math.sin(t * 1.3) * .02;
+    moved += Math.abs(steerT - lastT); lastT = steerT; const ps = steer; steer += (steerT - steer) * .09;
+    w.sleigh.position.set(steer * 2.7 * (1 - fleeing) - fleeing * 9, Math.sin(t * 1.7) * .22 + fleeing * 24, -fleeing * 62); w.sleigh.rotation.z = -(steer - ps) * 5 + Math.sin(t * 1.3) * .02;
     boost = Math.max(0, boost - dt * 1.1); const sp = 1 + boost * 1.4; w.land.material.map.offset.y += dt * .11 * sp;
-    if (t - trailAt > .045) { trailAt = t; for (const s of [-1, 1]) { const g = w.glow([0xffd98a, 0xffffff, 0xff9a6a][Math.random() * 3 | 0], .18 + Math.random() * .3 + boost * .2); g.position.set(w.sleigh.position.x + s * 1.1, w.sleigh.position.y - 1.9, 1.4); g.v = new T.Vector3((Math.random() - .5) * .8, .4 + Math.random() * .6, 7 * sp); g.life = .7; w.scene.add(g); w.parts.push(g); } }
+    if (t - trailAt > .045) { trailAt = t; for (const s of [-1, 1]) { const g = w.glow([0xffd98a, 0xffffff, 0xff9a6a][Math.random() * 3 | 0], .18 + Math.random() * .3 + boost * .2); g.position.set(w.sleigh.position.x + s * 1.1, w.sleigh.position.y - 1.9, w.sleigh.position.z + 1.4); g.v = new T.Vector3((Math.random() - .5) * .8, .4 + Math.random() * .6, 7 * sp); g.life = .7; w.scene.add(g); w.parts.push(g); } }
     if (t - stepAt > .3) { stepAt = t; sfx.sleigh(); }
     for (const c of w.clouds) { c.position.z += dt * 26 * sp; if (c.position.z > 8) { c.position.z = -125; c.position.x = (Math.random() - .5) * 60; } }
-    w.skyStars.forEach(s => { if (!s.visible) return; s.position.z += dt * 15; s.spin.rotation.y = t * 2.4;
+    w.skyStars.forEach(s => { if (!s.visible) return; s.position.z += flying ? dt * 15 : 0; s.spin.rotation.y = t * 2.4;
       if (s.position.z > -3.5 && s.position.z < 1.5 && Math.abs(s.position.x - w.sleigh.position.x) < 1.6) { s.visible = false; combo++; boost = 1; impact(s.position, 26, 5, { kick: 4 + Math.min(combo, 6), shake: .1, ring: 6 }); chime(74 + Math.min(combo, 9) * 2, 81 + Math.min(combo, 9) * 2); starToCount(s.position); if (combo > 1) popText(`${combo}연속!`); } else if (s.position.z > 9) { s.visible = false; combo = 0; } });
   }
   if (w.sq.visible) {
@@ -426,18 +504,21 @@ function frame(now) {
     for (const b of w.bulbs) b.material.opacity = b.u < w.lvl.value * 1.05 ? .45 + Math.sin(t * 3 + b.ph) * .4 : 0;
     if (squash > 0) { squash = Math.max(0, squash - dt * 2.2); const q = Math.sin(squash * 12) * squash * .07; w.tree.scale.set(1 + q, 1 - q, 1); }
     w.top.spin.rotation.y = Math.sin(t) * .6; w.friends[0].rotation.z = Math.sin(t * 2) * .02; w.friends[1].position.y = Math.abs(Math.sin(t * 2.6)) * .07;
-    w.gift.rotation.y = .5 + (bounce ? Math.sin(t * 9) * .06 : 0); w.gift.position.y = bounce ? Math.abs(Math.sin(t * 4.5)) * .14 : 0;
+    w.gift.rotation.y = .5 + (bounce ? Math.sin(t * 9) * .06 : 0); w.gift.position.y = fall + (bounce ? Math.abs(Math.sin(t * 4.5)) * .14 : 0) + rattle * Math.abs(Math.sin(t * 34)) * .07; w.gift.rotation.z = rattle * Math.sin(t * 41) * .07; if (paperSway) w.paper.rotation.z = Math.sin(t * 5) * .03;
   }
+  // 누를 곳을 손가락으로 짚어 줌
+  $('#hand').classList.toggle('on', !!taps);
+  if (taps) { const c = new T.Box3().setFromObject(taps.obj.spin || taps.obj).getCenter(new T.Vector3()), [x, y] = scr(c); handY = Math.max(90, Math.min(innerHeight - 170, y)); $('#hand').style.transform = `translate(${Math.max(44, Math.min(innerWidth - 44, x))}px,${handY}px)`; }
   const fast = w.fly.visible ? 24 : 0;
   for (let i = 0; i < w.SN; i++) { const k = i * 3; w.sp[k + 1] -= dt * (1 + i % 5 * .22); w.sp[k] += Math.sin(t + i) * dt * .3; w.sp[k + 2] += dt * fast; if (w.sp[k + 1] < -6) w.sp[k + 1] = 16; if (w.sp[k + 2] > 20) w.sp[k + 2] -= 40; }
   w.snow.geometry.attributes.position.needsUpdate = true; w.snow.position.set(w.cam.position.x, 0, w.cam.position.z - 14);
   for (let i = w.parts.length - 1; i >= 0; i--) { const p = w.parts[i]; p.life -= dt * (p.grow ? 1.7 : .8); p.position.addScaledVector(p.v, dt); p.v.multiplyScalar(.97); p.v.y -= p.grow ? 0 : dt * 2; if (p.grow) p.scale.setScalar(.4 + (1 - p.life) * p.grow); p.material.opacity = Math.max(0, p.life); if (p.life <= 0) { w.scene.remove(p); p.material.dispose(); w.parts.splice(i, 1); } }
   // 별똥별
   if (!w.fly.visible && t - shootAt > 5) { shootAt = t + Math.random() * 4; const s = w.glow(0xdfeaff, 1, 1); s.scale.set(5, .12, 1); s.material.rotation = -.42; s.position.set(w.cam.position.x - 8 + Math.random() * 10, 20 + Math.random() * 5, w.cam.position.z - 45); s.v = new T.Vector3(22, -10, 0); s.life = 1; w.scene.add(s); w.parts.push(s); }
-  shake *= .9; kick *= .92; const fov = (innerWidth < innerHeight ? 62 : 48) + (calm ? 0 : kick + (w.fly.visible ? boost * 7 : 0)); if (Math.abs(fov - w.cam.fov) > .02) { w.cam.fov = fov; w.cam.updateProjectionMatrix(); }
-  const cx = w.fly.visible ? steer * 1.1 : lk.x * .35, cy = w.cam.position.y;
-  w.cam.position.x += (cx - w.cam.position.x) * .08; w.cam.position.y = cy + walk;
-  w.cam.lookAt(base.x + lk.x * 1.6, base.y - lk.y * .8, base.z); if (!calm && shake > .004) { w.cam.rotateZ((Math.random() - .5) * shake * .12); w.cam.rotateX((Math.random() - .5) * shake * .08); } w.renderer.render(w.scene, w.cam); w.cam.position.y = cy;
+  shake *= .9; kick *= .92; const fov = (innerWidth < innerHeight ? 62 : 48) + rig.zoom + (calm ? 0 : kick + (w.fly.visible ? boost * 7 : 0)); if (Math.abs(fov - w.cam.fov) > .02) { w.cam.fov = fov; w.cam.updateProjectionMatrix(); }
+  sway += ((w.fly.visible ? steer * 1.1 * (1 - fleeing) : lk.x * .3) - sway) * .08; const far = Math.min(36, w.cam.position.distanceTo(base)), cy = w.cam.position.y;
+  w.cam.position.x = rig.x + sway; w.cam.position.y = cy + walk;
+  w.cam.lookAt(base.x + lk.x * far * .045, base.y - lk.y * far * .022, base.z); w.cam.rotateZ(rig.roll + (w.fly.visible && !calm ? -steer * .06 : 0)); if (!calm && shake > .004) { w.cam.rotateZ((Math.random() - .5) * shake * .12); w.cam.rotateX((Math.random() - .5) * shake * .08); } w.renderer.render(w.scene, w.cam); w.cam.position.y = cy;
 }
 
 /* ---------- 시작 ---------- */
